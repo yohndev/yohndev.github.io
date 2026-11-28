@@ -132,7 +132,7 @@ body{background:#171715}
 .desk-photo{z-index:3}
 .wall-poster.voyager{left:5.5%}
 /* Alpha-only leaf mask preserves the original foliage, including the gaps between leaves. */
-.plant-cutout{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;z-index:2;pointer-events:none;mask-image:url('assets/plant-mask.png');mask-size:100% 100%;mask-repeat:no-repeat;-webkit-mask-image:url('assets/plant-mask.png');-webkit-mask-size:100% 100%;-webkit-mask-repeat:no-repeat}
+.plant-cutout{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;z-index:2;pointer-events:none;mask-image:url('assets/plant-mask.webp');mask-size:100% 100%;mask-repeat:no-repeat;-webkit-mask-image:url('assets/plant-mask.webp');-webkit-mask-size:100% 100%;-webkit-mask-repeat:no-repeat}
 @media(max-width:700px){.plant-cutout{display:none}}
 
 /* Natural desk placement. Keep the frame's existing width and content dimensions. */
@@ -427,3 +427,11 @@ body{background:#171715}
  .mini-window .mini-body{gap:9px}.notepad-window textarea{min-height:100px}
  .calc-keys{gap:5px}.calc-keys button{min-height:36px;font-size:19px}#calcDisplay{min-height:44px;padding:8px;font-size:20px}
 }
+/* About the portfolio, sharing the existing OS window system. */
+.site-window{left:235px;top:70px;width:650px;height:505px;display:flex;flex-direction:column}
+.site-body{padding:22px 26px;min-height:0;flex:1;overflow:auto;font-size:16px;line-height:1.65}
+.site-heading{display:flex;gap:17px;align-items:center;margin-bottom:18px}.site-mark{display:grid;place-items:center;width:66px;height:66px;flex-shrink:0;background:#075653;color:#eee6ca;font-size:29px;font-weight:bold;border:3px inset #eee8cc}
+.site-heading h2{font-size:28px;line-height:1.2;margin:0 0 4px}.site-heading p{margin:0;font-size:14px}.site-body>p{margin:0 0 15px}
+.site-facts{margin:18px 0;border-top:1px solid #999987}.site-facts>div{display:grid;grid-template-columns:120px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid #aaa997}.site-facts dt{font-weight:bold}.site-facts dd{margin:0}.site-facts dd>span{display:block;font-size:13px}.site-body .site-counter-note{font-size:13px;line-height:1.5;color:#4d5148}.site-body .retro-button{min-height:38px;font-size:15px}
+@media(max-width:700px){.window .site-body{height:auto;min-height:0;flex:1;overflow:auto;padding:16px;overscroll-behavior:contain}.site-heading{gap:12px}.site-mark{width:52px;height:52px;font-size:25px}.site-heading h2{font-size:24px}.site-body{font-size:15px}.site-facts>div{grid-template-columns:90px 1fr;gap:10px}.site-body .retro-button{min-height:44px}}
+.site-window{top:50px;width:690px;height:535px}.site-body{padding:18px 22px;font-size:15px;line-height:1.5}.site-heading{margin-bottom:14px}.site-body>p{margin-bottom:12px}.site-facts{margin:14px 0}.site-facts>div{padding:8px 0}.site-mark{width:58px;height:58px}

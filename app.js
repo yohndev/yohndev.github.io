@@ -7,7 +7,7 @@
   const mobile = () => matchMedia('(max-width:700px)').matches;
   const resize = () => { desktop.style.transform = mobile() ? '' : `scale(${frame.clientWidth / 1080},${frame.clientHeight / 648})`; };
   new ResizeObserver(resize).observe(frame); resize();
-  const names = {projects:'📁 Projects',detail:'▥ PhantomSound',techstack:'⚙ Techstack',about:'▣ About Me',contacts:'▤ Contacts',notepad:'▤ Notepad',calculator:'▦ Calculator',paint:'▧ Paint'};
+  const names = {projects:'📁 Projects',detail:'▥ PhantomSound',techstack:'⚙ Techstack',about:'▣ About Me',contacts:'▤ Contacts',notepad:'▤ Notepad',calculator:'▦ Calculator',paint:'▧ Paint',aboutsite:'ⓘ About This Site'};
   const visibleWindows = new Set();
   const stack = window.PORTFOLIO_STACK;
   const stackTotal = stack.reduce((total, group) => total + group.items.length, 0);
@@ -62,7 +62,7 @@
   function maximize(el){el.classList.toggle('maximized');focusWindow(el);}
   document.querySelectorAll('[data-max]').forEach(btn=>btn.addEventListener('click',()=>maximize(document.getElementById(btn.dataset.max))));
   windows.forEach(el=>{
-    el.addEventListener('pointerdown',()=>focusWindow(el));
+    el.addEventListener('pointerdown',()=>{if(!el.classList.contains('focused')) focusWindow(el);});
     const bar=el.querySelector('.titlebar');bar.addEventListener('dblclick',e=>{if(!e.target.closest('button'))maximize(el);});
     bar.addEventListener('pointerdown',e=>{
       if(mobile()||el.classList.contains('maximized')||e.target.closest('button'))return;
@@ -137,7 +137,7 @@
   }
   function aimCamera(x, y) {targetX=x;targetY=y;if(!cameraFrame)cameraFrame=requestAnimationFrame(drift);}
   document.querySelector('.experience').addEventListener('pointermove',e=>{
-    if(mobile() || motionQuery.matches || !finePointer.matches || e.buttons || e.target.closest('#screenFrame')) return;
+    if(document.hidden || mobile() || motionQuery.matches || !finePointer.matches || e.buttons || e.target.closest('#screenFrame')) return;
     aimCamera((e.clientX/innerWidth-.5)*-4,(e.clientY/innerHeight-.5)*-2);
   });
   document.querySelector('.experience').addEventListener('pointerleave',()=>aimCamera(0,0));
@@ -163,7 +163,7 @@
   }
   function restartIntro() {clearTimeout(introTimer);phraseIndex=0;letterIndex=0;deleting=false;typeIntro();}
   introMotion.addEventListener('change',restartIntro);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)clearTimeout(introTimer);else typeIntro();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(introTimer);resetCamera();}else typeIntro();});
   intro.textContent = '';
   function clock(){const now=new Date();$('#clock').textContent=now.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});$('#clock').dateTime=now.toISOString();}
   function applyMode(next, focus = false) {
@@ -175,7 +175,7 @@
     $('#simplePage').hidden = !simple;$('#simpleModeButton').hidden = simple;
     clearTimeout(introTimer);resetCamera();setMenu(false);
     if(simple) {++bootCycle;setBootState('ready');$('#bootNote').classList.add('dismissed');$('#bootNote').setAttribute('aria-hidden','true');}
-    else {resize();if(!laptopBooted) bootDesktop();else typeIntro();}
+    else {window.prepareRoom();resize();if(!laptopBooted) bootDesktop();else typeIntro();}
     if(changed || focus) requestAnimationFrame(()=>{
       if(focus) (simple ? $('#simpleHeading') : $('#simpleModeButton')).focus({preventScroll:true});
       scrollTo(0,simple ? simpleScroll : laptopScroll);
@@ -191,6 +191,6 @@
   $('#simpleModeButton').addEventListener('click',()=>navigateMode('simple'));
   document.querySelectorAll('[data-laptop-mode]').forEach(button=>button.addEventListener('click',()=>navigateMode('laptop')));
   window.addEventListener('popstate',()=>{const next = new URLSearchParams(location.search).get('mode') === 'simple' ? 'simple' : 'laptop';if(next !== mode) applyMode(next,true);});
-  clock();setInterval(clock,30000);showProject('phantom');
+  clock();setInterval(clock,30000);
   setZoom(false);applyMode(mode);
 })();

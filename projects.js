@@ -12,7 +12,7 @@ window.PORTFOLIO_PROJECTS = {
       "Pycaw"
     ],
     "url": "https://github.com/yohndev/PhantomSound",
-    "image": "assets/phantom-preview.png",
+    "image": "assets/phantom-preview.webp",
     "imageAlt": "A realistic hand performing a pinch gesture with computer vision landmarks",
     "previewLabel": "Concept preview",
     "stage": "Early prototype · Integration in progress",
@@ -44,7 +44,7 @@ window.PORTFOLIO_PROJECTS = {
       "Pycaw"
     ],
     "url": "https://github.com/yohndev/RIMA",
-    "image": "assets/rima-preview.png",
+    "image": "assets/rima-preview.webp",
     "imageAlt": "RIMA desktop assistant interface with voice monitoring, activity log and AI chat",
     "previewLabel": "Application screenshot",
     "stage": "Personal experiment · Computer vision and local AI",
@@ -72,7 +72,7 @@ window.PORTFOLIO_PROJECTS = {
       "NumPy"
     ],
     "url": "https://github.com/yohndev/hand-lens",
-    "image": "assets/hand-lens-preview.png",
+    "image": "assets/hand-lens-preview.webp",
     "imageAlt": "Hand Lens webcam demonstration with a pixelated face inside a hand-controlled effect window",
     "previewLabel": "Application screenshot",
     "stage": "Tutorial-based learning project · Interactive image processing",
