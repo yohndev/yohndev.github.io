@@ -35,6 +35,7 @@
   function setMenu(open) { $('#startMenu').hidden = !open; $('#startButton').setAttribute('aria-expanded',String(open)); }
   function openWindow(id) { const el = document.getElementById(id); if (id === 'techstack') el.classList.add('stack-expanded'); if(mobile()) windows.forEach(other=>{if(other !== el) other.hidden=true;}); el.hidden = false; visibleWindows.add(id); focusWindow(el); setMenu(false); if(el.classList.contains("mini-window")) (el.querySelector("textarea") || el).focus({preventScroll:true}); if(mobile()) {desktop.dataset.activeApp=id;document.querySelectorAll('.shortcuts [data-open]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.open === (id === 'detail' ? 'projects' : id))));} }
   function showProject(id) {
+    $('#detailBody').querySelectorAll('video').forEach(video=>video.pause());
     selectedProject = id;
     const p = window.PORTFOLIO_PROJECTS[id];
     $('#detailTitle').textContent = `${p.icon} ${p.name}`; names.detail = `${p.icon} ${p.name}`;
@@ -43,6 +44,7 @@
     $('#detailBody .project-image').src = p.image;
     $('#detailBody .project-image').alt = p.imageAlt;
     $('#detailBody .preview-label').textContent = p.previewLabel;
+    if(p.demo) $('#detailBody .image-preview').replaceWith(window.PortfolioMedia.createDemo(p));
     $('#detailBody .description').textContent = p.description;
     $('#detailBody .project-stage').textContent = p.stage;
     $('#detailBody .project-why').textContent = p.why;
@@ -123,26 +125,11 @@
   }
   function replay(){setZoom(false);bootDesktop();}
   $('#replayButton').addEventListener('click',replay);
-  // A damped camera drift shared by the room, photograph and screen surfaces.
-  const motionQuery = matchMedia('(prefers-reduced-motion:reduce)');
-  const finePointer = matchMedia('(pointer:fine)');
-  let driftX = 0, driftY = 0, targetX = 0, targetY = 0, cameraFrame = 0;
-  function drift() {
-    driftX += (targetX - driftX) * .075; driftY += (targetY - driftY) * .075;
-    scene.style.setProperty('--camera-x', `${driftX.toFixed(3)}px`);
-    scene.style.setProperty('--camera-y', `${driftY.toFixed(3)}px`);
-    scene.style.setProperty('--yaw', `${(driftX*.5).toFixed(3)}deg`);
-    scene.style.setProperty('--pitch', `${(-driftY*.45).toFixed(3)}deg`);
-    cameraFrame = Math.abs(targetX-driftX) + Math.abs(targetY-driftY) > .02 ? requestAnimationFrame(drift) : 0;
+  // The room remains stationary; only explicit Desk/PC view changes move it.
+  function resetCamera() {
+    ['--camera-x','--camera-y','--yaw','--pitch'].forEach(name=>scene.style.removeProperty(name));
   }
-  function aimCamera(x, y) {targetX=x;targetY=y;if(!cameraFrame)cameraFrame=requestAnimationFrame(drift);}
-  document.querySelector('.experience').addEventListener('pointermove',e=>{
-    if(document.hidden || mobile() || motionQuery.matches || !finePointer.matches || e.buttons || e.target.closest('#screenFrame')) return;
-    aimCamera((e.clientX/innerWidth-.5)*-4,(e.clientY/innerHeight-.5)*-2);
-  });
-  document.querySelector('.experience').addEventListener('pointerleave',()=>aimCamera(0,0));
-  function resetCamera() {cancelAnimationFrame(cameraFrame);cameraFrame=0;driftX=driftY=targetX=targetY=0;['--camera-x','--camera-y','--yaw','--pitch'].forEach(name=>scene.style.removeProperty(name));}
-  motionQuery.addEventListener('change',resetCamera);window.addEventListener('blur',resetCamera);window.addEventListener('resize',resetCamera);
+  resetCamera();
 
   // A stable accessible heading accompanies the visual type/delete loop.
   const intro = $('#typedIntro'), introMotion = matchMedia('(prefers-reduced-motion:reduce)');

@@ -88,6 +88,11 @@ window.PORTFOLIO_PROJECTS = {
       "Move your hands and spread your fingers to reshape the selected area.",
       "Release and pinch again to cycle Invert, Grayscale, and Blur.",
       "Lower either hand to reset the window; press Q to quit."
-    ]
+    ],
+    "demo": {
+      "src": "assets/hand-lens-demo.webm",
+      "poster": "assets/hand-lens-demo-poster.jpg",
+      "label": "Hand Lens — recorded demo · 16 seconds"
+    }
   }
 };

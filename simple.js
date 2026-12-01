@@ -30,6 +30,12 @@
     const list = make('ul'); project.features.forEach(text => list.append(make('li', text)));
     content.append(list);details.append(summary, content);
     article.append(heading, make('p', project.summary || summaries[id]), tools, repository, details);
+    if(project.demo) {
+      const demo = make('details', '', 'simple-demo');
+      demo.append(make('summary','Watch recorded demo'));
+      demo.addEventListener('toggle',()=>{if(demo.open && !demo.querySelector('video')) demo.append(window.PortfolioMedia.createDemo(project));});
+      article.append(demo);
+    }
     $('#simpleProjects').append(article);
   }
   window.PORTFOLIO_STACK.forEach(group => $('#simpleSkills').append(make('dt', group.name), make('dd', group.items.join(', '))));

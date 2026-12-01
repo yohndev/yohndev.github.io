@@ -435,3 +435,12 @@ body{background:#171715}
 .site-facts{margin:18px 0;border-top:1px solid #999987}.site-facts>div{display:grid;grid-template-columns:120px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid #aaa997}.site-facts dt{font-weight:bold}.site-facts dd{margin:0}.site-facts dd>span{display:block;font-size:13px}.site-body .site-counter-note{font-size:13px;line-height:1.5;color:#4d5148}.site-body .retro-button{min-height:38px;font-size:15px}
 @media(max-width:700px){.window .site-body{height:auto;min-height:0;flex:1;overflow:auto;padding:16px;overscroll-behavior:contain}.site-heading{gap:12px}.site-mark{width:52px;height:52px;font-size:25px}.site-heading h2{font-size:24px}.site-body{font-size:15px}.site-facts>div{grid-template-columns:90px 1fr;gap:10px}.site-body .retro-button{min-height:44px}}
 .site-window{top:50px;width:690px;height:535px}.site-body{padding:18px 22px;font-size:15px;line-height:1.5}.site-heading{margin-bottom:14px}.site-body>p{margin-bottom:12px}.site-facts{margin:14px 0}.site-facts>div{padding:8px 0}.site-mark{width:58px;height:58px}
+/* Explicit-play, camera-only recorded demonstrations. */
+.project-demo{position:relative;margin:0 0 16px;background:#0c1616;border:2px inset #eee6ca;color:#eee6ca;overflow:hidden}
+.project-demo video{display:block;width:100%;height:auto;max-height:310px;aspect-ratio:4/3;object-fit:contain;background:#071110}
+.project-demo .demo-play{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);font-size:16px;min-height:44px;padding:8px 18px}
+.project-demo figcaption{padding:7px 10px;font:600 12px/1.5 var(--mono);color:#eee6ca}
+.project-demo>a{display:block;padding:5px 10px;color:#eee6ca}
+.simple-demo{display:block;margin-top:14px}.simple-demo>summary{color:#075653;text-decoration:underline;font-weight:600;cursor:pointer;padding:6px 0;min-height:36px}
+.simple-demo .project-demo{max-width:560px;margin:10px 0 0}.simple-demo .project-demo video{max-height:360px}
+@media(max-width:700px){.project-demo video{max-height:none}.project-demo figcaption{font-size:11px}.simple-demo>summary{min-height:44px}}
