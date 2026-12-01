@@ -1,9 +1,9 @@
-// Project copy checked against the public READMEs and Python source. See PROJECT_NOTES.md.
+// Project copy checked against public Python source. See PROJECT_NOTES.md.
 window.PORTFOLIO_PROJECTS = {
   "phantom": {
     "name": "PhantomSound",
     "icon": "▥",
-    "description": "PhantomSound is an early Python prototype for controlling Windows audio volume through webcam-based hand gestures. Its vision module tracks one hand and measures the thumb–index finger distance and index-finger height; a separate controller maps vertical position to system volume.",
+    "description": "PhantomSound is a working Python prototype that controls Windows audio volume through webcam-based hand gestures. After opening your fingers to arm the control, pinch your thumb and index finger and move your hand vertically: upward raises the volume and downward lowers it. Releasing the pinch stops the adjustment.",
     "tags": [
       "Python",
       "OpenCV",
@@ -15,18 +15,20 @@ window.PORTFOLIO_PROJECTS = {
     "image": "assets/phantom-preview.webp",
     "imageAlt": "A realistic hand performing a pinch gesture with computer vision landmarks",
     "previewLabel": "Concept preview",
-    "stage": "Early prototype · Integration in progress",
+    "stage": "Working prototype · Windows gesture volume control",
     "why": "The project explores a simple alternative to a physical volume slider: using hand movement as an input. It is a focused way to learn real-time landmark tracking, coordinate mapping, and how Python can communicate with Windows audio controls.",
     "how": [
-      "OpenCV reads and mirrors the camera feed, and MediaPipe detects hand landmarks. NumPy calculates finger distance and maps normalized vertical coordinates to a volume value between zero and one.",
-      "Pycaw and the Windows audio endpoint interface apply the volume level. The vision engine and audio controller are separate classes. Their entry-point and callback wiring are still in progress, so the repository represents a prototype rather than a finished application."
+      "The entry point creates a Pycaw audio controller, passes it into the vision engine, and starts the OpenCV camera loop. Each mirrored frame is converted to RGB for MediaPipe to track one hand. NumPy measures the thumb–index gap relative to palm size, helping the pinch thresholds account for hand size in the image.",
+      "Separate pinch and release thresholds keep the interaction stable. The controller records the current system volume and finger height when a pinch begins, then applies relative vertical movement through the Windows audio endpoint. Volume is clamped between 0% and 100%. Losing hand tracking stops adjustment and requires an open-hand release before another pinch; Esc exits and releases camera resources."
     ],
     "features": [
-      "Single-hand webcam tracking.",
-      "Thumb–index distance and index-finger position measurements.",
-      "Inverted vertical mapping: higher hand positions correspond to higher volume.",
-      "Clamped volume values to stay within the valid system range."
-    ]
+      "Pinch-and-drag volume control relative to the current system volume.",
+      "Move upward to increase volume and downward to decrease it; release to stop.",
+      "Palm-relative pinch detection with separate engage and release thresholds.",
+      "Tracking-loss reset and release-before-rearm behavior to avoid unintended adjustments.",
+      "Mirrored camera debug view with thumb/index markers; press Esc to quit."
+    ],
+    "summary": "A working Python prototype for Windows volume control using webcam hand gestures. Pinch your thumb and index finger, move your hand up or down to adjust volume, then release to stop."
   },
   "rima": {
     "name": "RIMA",

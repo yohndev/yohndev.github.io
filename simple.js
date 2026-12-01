@@ -9,7 +9,6 @@
   };
   const summaries = {
     rima: 'A Python desktop assistant combining hand gestures, voice commands and local AI conversations. Smoothed mouse control, pinch-and-drag volume adjustment and voice-driven desktop actions.',
-    phantom: 'Exploring webcam-based hand gestures for Windows volume control. Separate tracking and audio modules are built; integration is in progress.',
     handlens: 'A tutorial-based webcam filter that applies invert, grayscale and blur effects inside a resizable area defined by your fingers.'
   };
   for (const id of ['rima', 'phantom', 'handlens']) {
@@ -30,7 +29,7 @@
     content.append(make('h4', 'Key features & controls'));
     const list = make('ul'); project.features.forEach(text => list.append(make('li', text)));
     content.append(list);details.append(summary, content);
-    article.append(heading, make('p', summaries[id]), tools, repository, details);
+    article.append(heading, make('p', project.summary || summaries[id]), tools, repository, details);
     $('#simpleProjects').append(article);
   }
   window.PORTFOLIO_STACK.forEach(group => $('#simpleSkills').append(make('dt', group.name), make('dd', group.items.join(', '))));
