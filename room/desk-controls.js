@@ -2,7 +2,7 @@ import {Box3,Vector3} from './vendor/three.core.min.js';
 import {manilaTime} from './props.js';
 import {inspector} from './inspect.js';
 
-export function deskControls(scene,props,schedule){
+export function deskControls(scene,props,schedule,camera){
   const {clock,robot,body,frame,shade}=props;
   const buttons=[];
   const point=new Vector3();
@@ -11,7 +11,7 @@ export function deskControls(scene,props,schedule){
     button.type='button';
     button.className='desk-action';
     button.setAttribute('aria-label',label);
-    button.title=label;
+
     button.onclick=onClick;
     scene.append(button);
     const {min,max}=new Box3().setFromObject(object,true);
@@ -40,7 +40,7 @@ export function deskControls(scene,props,schedule){
     schedule();
   });
   light.setAttribute('aria-pressed','true');
-  const viewer=inspector(schedule);
+  const viewer=inspector(schedule,scene,camera);
   const pictureButton=control(frame,'View framed photo',()=>viewer.open(frame,pictureButton,true));
   const {form}=viewer,input=form.querySelector('input');
   const clear=form.querySelector('[type=button]'),note=form.querySelector('p');
@@ -78,7 +78,7 @@ export function deskControls(scene,props,schedule){
     const time=manilaTime.format(new Date(now));
     alarmButton.setAttribute('aria-label',time+' Philippine time. '+(due?'Edit alarm':'Set alarm'));
     props.updateClock(new Date(now),Boolean(due));
-    viewer.draw();
+
     schedule();
     timer=setTimeout(tick,60000-now%60000+15);
   }
@@ -120,5 +120,5 @@ export function deskControls(scene,props,schedule){
     body.position.y=.094+.009*Math.sin(Math.PI*t);
     return t<1;
   }
-  return {project,animate,light};
+  return {project,animate,light,viewer};
 }

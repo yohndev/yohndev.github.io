@@ -34,7 +34,8 @@ export async function createView(scene,frame,focusLaptop) {
   let x=0,y=0,goalX=0,goalY=0;
   scene.prepend(canvas);
   const props=room.userData.desk;
-  const controls=deskControls(scene,props,schedule);
+  const controls=deskControls(scene,props,schedule,camera);
+  const {viewer}=controls;
 
   function schedule(){
     if(!request&&active&&!lost&&!document.hidden)request=requestAnimationFrame(draw);
@@ -46,20 +47,25 @@ export async function createView(scene,frame,focusLaptop) {
     const phase=reduce.matches?1:Math.min(1,Math.max(0,(now-start)/750));
     amount=from+(target-from)*phase*phase*(3-2*phase);
     const k=reduce.matches?1:1-Math.exp(-delta/105);
-    x+=(goalX-x)*k;y+=(goalY-y)*k;
-    const rect=positionCamera(camera,width,height,amount,x,y);
+    viewer.advance(now);
+    if(viewer.active){goalX=x;goalY=y}
+    const follow=returning&&!reduce.matches?1-Math.exp(-delta/360):k;
+    x+=(goalX-x)*follow;y+=(goalY-y)*follow;
+    const rect=positionCamera(camera,width,height,amount,x,y,viewer.clock);
     // Project the original desktop without remounting windows, changing focus or resampling text.
     frame.style.setProperty('--panel-transform',
       'translate3d('+rect.x+'px,'+rect.y+'px,0) scale('+rect.w/1080+','+rect.h/648+')');
-    controls.project(camera,width,height,!target&&amount<.01);
+    controls.project(camera,width,height,!target&&amount<.01&&!viewer.active);
     const moving=controls.animate(now,reduce.matches);
     renderer.render(room,camera);
+    const inspecting=viewer.render(width,height,delta);
     scene.classList.add('room-ready');
-    if(moving||phase<1||Math.abs(goalX-x)+Math.abs(goalY-y)>.00005)schedule();
+    if(inspecting||moving||phase<1||Math.abs(goalX-x)+Math.abs(goalY-y)>.00005)schedule();
   }
   function sync(){
     active=document.documentElement.dataset.mode!=='simple'&&(!mobile.matches||scene.classList.contains('inspect'));
     if(!active){
+      viewer.restore();
       scene.classList.remove('room-ready');cancelAnimationFrame(request);request=0;return;
     }
     const w=scene.clientWidth,h=scene.clientHeight;
@@ -74,29 +80,60 @@ export async function createView(scene,frame,focusLaptop) {
     if(reduce.matches||mobile.matches){x=y=goalX=goalY=0;}
     schedule();
   }
+  let drag=null,suppressClick=false,returning=false;
+  function available(){
+    return active&&!target&&amount<.01&&!viewer.active;
+  }
   function hit(e){
     const r=canvas.getBoundingClientRect();
     pointer.set((e.clientX-r.left)*2/r.width-1,1-(e.clientY-r.top)*2/r.height);
     raycaster.setFromCamera(pointer,camera);
     if(raycaster.intersectObject(props.stand,true).some(hit=>!hit.object.material.transparent))return 'lamp';
-    return raycaster.intersectObject(laptop,true).length?'laptop':null;
+    if(raycaster.intersectObject(laptop,true).length)return 'laptop';
+    if(raycaster.intersectObjects([props.mug,props.plant],true).length)return 'prop';
+    return null;
   }
-  canvas.addEventListener('pointermove',e=>{
-    if(!active||mobile.matches||target||e.pointerType!=='mouse')return;
-    const object=hit(e);
-    canvas.style.cursor=object==='lamp'?'pointer':object?'zoom-in':'default';
-    if(reduce.matches)return;
-    goalX=pointer.x*.034;goalY=pointer.y*.015;schedule();
+  canvas.addEventListener('pointerdown',e=>{
+    suppressClick=returning=false;
+    if(!available()||drag||e.button!==0||hit(e))return;
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,baseX:x,baseY:y};
+    canvas.setPointerCapture(e.pointerId);
   });
-  scene.addEventListener('pointerleave',()=>{goalX=goalY=0;schedule()});
+  canvas.addEventListener('pointermove',e=>{
+    if(!available())return;
+    if(drag){
+      if(drag.id!==e.pointerId)return;
+      const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+      if(!suppressClick&&Math.hypot(dx,dy)<5)return;
+      suppressClick=true;
+      canvas.style.cursor='grabbing';
+      goalX=Math.max(-.46,Math.min(.46,drag.baseX-dx/width*1.3));
+      goalY=Math.max(-.255,Math.min(.255,drag.baseY+dy/height*.72));
+      schedule();return;
+    }
+    if(mobile.matches||e.pointerType!=='mouse'||e.buttons)return;
+    const object=hit(e);
+    canvas.style.cursor=object==='lamp'?'pointer':object==='laptop'?'zoom-in':object?'default':'grab';
+    if(reduce.matches)return;
+    returning=false;goalX=pointer.x*.102;goalY=pointer.y*.03;schedule();
+  });
+  canvas.addEventListener('lostpointercapture',e=>{
+    if(drag?.id!==e.pointerId)return;
+    returning=suppressClick;drag=null;canvas.style.cursor='default';
+    if(!viewer.active){goalX=goalY=0;schedule()}
+  });
+  scene.addEventListener('pointerleave',()=>{
+    if(!drag&&!viewer.active){goalX=goalY=0;schedule()}
+  });
   canvas.addEventListener('click',e=>{
-    if(target||amount>.01)return;
+    if(!available()||suppressClick||viewer.active)return;
     const object=hit(e);
     if(object==='lamp')controls.light.click();
     if(object==='laptop'&&!mobile.matches){canvas.style.cursor='default';focusLaptop();}
   });
+
   canvas.addEventListener('webglcontextlost',event=>{
-    event.preventDefault();lost=true;scene.classList.remove('room-ready');
+    event.preventDefault();lost=true;viewer.restore();scene.classList.remove('room-ready');
   });
   canvas.addEventListener('webglcontextrestored',()=>{lost=false;sync()});
   new ResizeObserver(sync).observe(scene);

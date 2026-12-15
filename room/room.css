@@ -11,13 +11,13 @@ html[data-mode=laptop] .experience { filter:none; perspective:none; background:#
     background:center/100% 100% no-repeat url('./desk.webp');
     transform:translate(-50%,-50%)!important;rotate:none;transition:none;
   }
-  #scene.zoomed:not(.room-ready){transform:translate(-50%,-50%) scale(1.96)!important;transform-origin:50% 40%}
+  #scene.zoomed:not(.room-ready){transform:translate(-50%,-50%) scale(2.16)!important;transform-origin:50% 40%}
   #scene.room-ready {width:min(100%,365vh);height:min(100%,80vw);aspect-ratio:auto;background:none}
   #scene:not(.zoomed) #desktop {cursor:zoom-in}
   #scene #desktop :is(.window,.taskbar,#startMenu) {cursor:auto}
   #scene .foreground-plane {position:absolute;inset:0;pointer-events:none;translate:none}
   #screenFrame {
-    left:28.94%;top:24.18%;width:42.12%;height:42.44%;border:0;transform:none;
+    left:30.81%;top:26.47%;width:38.38%;height:38.68%;border:0;transform:none;
     transform-origin:0 0;box-shadow:0 0 11px #0322209c;pointer-events:auto;filter:none;
   }
   #scene.room-ready #screenFrame {
@@ -64,9 +64,7 @@ html[data-mode=laptop] .experience { filter:none; perspective:none; background:#
 }
 #scene:not(.room-ready) .desk-action { display:none }
 .desk-action:focus-visible { outline:2px dashed #fff2b9; outline-offset:2px }
-@media (hover:hover) {
-  .desk-action:hover { box-shadow:0 0 14px #ffce7555,inset 0 0 12px #ffcf7226 }
-}
+
 @media(min-width:701px) {
   .experience:has(#scene:not(.zoomed)) ~ .simple-mode-switch {
     bottom:1.4vh; right:2vw; font-size:clamp(11px,1.95vh,16px); padding:3px 8px;
@@ -74,33 +72,22 @@ html[data-mode=laptop] .experience { filter:none; perspective:none; background:#
   }
 }
 
+.room-canvas,.prop-view {touch-action:none}
+.desk-action,.room-canvas { -webkit-tap-highlight-color:transparent }
+.held-frame {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1400}
 .prop-view {
-  position:fixed; inset:0; margin:auto; padding:0; border:0;
-  width:100vw; height:100dvh; max-width:none; max-height:none;
-  background:transparent; color:#fff0d2; font:700 15px var(--mono);
+  position:fixed;inset:0;margin:0;padding:0;border:0;width:100%;height:100%;
+  max-width:none;max-height:none;background:transparent;overflow:hidden;
+  color:#fff0d2;font:700 15px var(--mono);outline:none;
 }
-.prop-view[open] {display:grid; place-items:center}
-.prop-view::backdrop {background:#120e0bbd; backdrop-filter:blur(4px)}
-.prop-stack {position:relative; display:grid; justify-items:center; margin:48px auto 12px}
-.prop-view canvas {
-  display:block; width:min(94vw,540px,calc((100dvh - 200px)*1.85)); aspect-ratio:1.85;
-  filter:drop-shadow(0 16px 14px #0e060882); outline:none;
-}
-.photo-view canvas {
-  width:min(96vw,850px,calc((100dvh - 68px)*1.24)); aspect-ratio:1.24;
-  touch-action:none;cursor:grab;
-}
-.photo-view canvas:active {cursor:grabbing}
+.prop-view::backdrop {background:transparent}
 .prop-view button {
   padding:8px; color:#28231c; background:var(--paper);
   border:2px solid; border-color:#fff8df #564b40 #564b40 #fff8df;
 }
 .prop-view button:active {border-color:#564b40 #fff8df #fff8df #564b40}
-.prop-view .prop-close {
-  position:absolute; right:3%; top:-39px; width:38px; height:38px;
-  background:#251b18; color:#fff1cf; border:1px solid #c7ad87; font-size:22px; line-height:1;
-}
 .prop-view form {
+  position:absolute;left:50%;transform:translateX(-50%);top:55%;
   background:#201918f5; border:1px solid #b08b60; padding:12px;
   box-shadow:3px 4px #120a09; width:min(94vw,405px);
   font-size:13px;
@@ -109,8 +96,3 @@ html[data-mode=laptop] .experience { filter:none; perspective:none; background:#
 .prop-view label {flex:1; min-width:135px}
 .prop-view input {display:block; width:100%; margin-top:5px; height:36px; padding:4px; font:700 16px var(--mono); color:#ffb079; background:#110e0d; color-scheme:dark}
 .prop-view p {width:100%; margin:3px 0 0; font:13px/1.4 var(--mono); color:#e8c8a2}
-@media(max-height:410px) {
-  .prop-view:not(.photo-view) canvas {width:min(72vw,240px)}
-  .prop-stack {margin:12px auto}
-  .prop-view .prop-close {top:0;right:0;z-index:1}
-}

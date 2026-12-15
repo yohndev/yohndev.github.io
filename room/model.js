@@ -4,6 +4,7 @@ import * as T from './vendor/three.core.min.js';
 import { RoundedBoxGeometry } from './vendor/RoundedBoxGeometry.js';
 import { randomStream, paint, wall, walnut, label, speckle, idleScreen } from './surfaces.js';
 
+export const frontZ=.935;
 export const prints = [
   ['../assets/poster-voyager.webp',  -.992,.591,.343,  4],
   ['./art/spiderverse.png',         -.680,.766,.352, -4],
@@ -64,7 +65,40 @@ export function buildRoom(images,seed) {
   }
 
   const backdrop=face(scene,0,1.2,-.42,4.8,2.4,wall());
-  const desk=face(scene,0,0,.58,4.8,2,walnut());
+  // Keep the existing surface coordinates so all contact shadows stay put.
+  const depth=frontZ+.42;
+  const desk=face(scene,0,0,frontZ-depth/2,4.8,depth,walnut());
+  const deskUV=desk.geometry.attributes.uv;
+  for(let i=0;i<deskUV.count;i++)deskUV.setY(i,1-(1-deskUV.getY(i))*depth/2);
+  // Extend the outer margins beyond the widest supported camera sweep.
+  for(const surface of [desk,backdrop]){
+    const {position,uv}=surface.geometry.attributes;
+    for(let i=0;i<position.count;i++){
+      position.setX(i,position.getX(i)*1.65);
+      uv.setX(i,(uv.getX(i)-.5)*1.65+.5);
+    }
+  }
+  box(scene,0,-.017,frontZ-.018,8,.033,.043,'#a35d35',.003);
+  const lip=paint(3072,64,(c,w,h)=>{
+    const grain=randomStream(148);
+    const shade=c.createLinearGradient(0,0,0,h);
+    shade.addColorStop(0,'#98532c');
+    shade.addColorStop(.18,'#73391f');
+    shade.addColorStop(.88,'#542b1a');
+    shade.addColorStop(1,'#3c2114');
+    c.fillStyle=shade;c.fillRect(0,0,w,h);
+    for(let i=0;i<1700;i++){
+      c.fillStyle=grain()<.55?'#30130027':'#f7ab6f1c';
+      c.fillRect(w*grain(),h*grain(),grain()*132,1);
+    }
+  });
+  face(scene,0,-.017,frontZ+.004,8,.029,lip);
+  box(scene,0,-.036,frontZ-.03,8,.007,.04,'#452619',.002);
+  face(scene,0,-.76,frontZ-.06,8,1.5,paint(4,128,c=>{
+    const g=c.createLinearGradient(0,0,0,128);
+    g.addColorStop(0,'#120b09');g.addColorStop(.14,'#291811');g.addColorStop(1,'#130d0b');
+    c.fillStyle=g;c.fillRect(0,0,4,128);
+  }));
   desk.rotation.x=-Math.PI/2;
   const props=addProps(scene,{group,box,mesh,cylinder,face});
   // A soft alpha shadow follows each print independently of the wall texture.
@@ -215,7 +249,7 @@ export function buildRoom(images,seed) {
       if(!on)material.color.multiply(dusk);
     }
   }
-  scene.userData.desk={...props,frame,stand,shade,setLight};
+  scene.userData.desk={...props,frame,stand,shade,setLight,mug,plant};
   scene.updateMatrixWorld(true);
   return scene;
 }
