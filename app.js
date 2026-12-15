@@ -68,9 +68,9 @@
     const bar=el.querySelector('.titlebar');bar.addEventListener('dblclick',e=>{if(!e.target.closest('button'))maximize(el);});
     bar.addEventListener('pointerdown',e=>{
       if(mobile()||el.classList.contains('maximized')||e.target.closest('button'))return;
-      const rect=desktop.getBoundingClientRect(), scale=rect.width/1080, x=e.clientX,y=e.clientY,l=el.offsetLeft,t=el.offsetTop;
+      const rect=desktop.getBoundingClientRect(), scale=rect.width/1080, scaleY=rect.height/648, x=e.clientX,y=e.clientY,l=el.offsetLeft,t=el.offsetTop;
       bar.setPointerCapture(e.pointerId);
-      const move=ev=>{el.style.left=`${Math.max(0,Math.min(1080-el.offsetWidth,l+(ev.clientX-x)/scale))}px`;el.style.top=`${Math.max(0,Math.min(605-el.offsetHeight,t+(ev.clientY-y)/scale))}px`;};
+      const move=ev=>{el.style.left=`${Math.max(0,Math.min(1080-el.offsetWidth,l+(ev.clientX-x)/scale))}px`;el.style.top=`${Math.max(0,Math.min(605-el.offsetHeight,t+(ev.clientY-y)/scaleY))}px`;};
       const up=()=>{bar.removeEventListener('pointermove',move);bar.removeEventListener('pointerup',up);bar.removeEventListener('pointercancel',up);};
       bar.addEventListener('pointermove',move);bar.addEventListener('pointerup',up);bar.addEventListener('pointercancel',up);
     });
@@ -84,19 +84,26 @@
   });
   $('#startButton').addEventListener('click',()=>setMenu($('#startMenu').hidden));
   document.addEventListener('pointerdown',e=>{if(!e.target.closest('#startMenu,#startButton'))setMenu(false);});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape' && document.documentElement.dataset.mode !== 'simple'){setMenu(false);windows.forEach(el=>el.classList.remove('maximized'));}});
-  function setZoom(value) {zoomed=value;scene.classList.toggle('zoomed',value);$('#deskViewButton').setAttribute('aria-pressed',String(!value));$('#viewButton').setAttribute('aria-pressed',String(value));}
-  // One introductory zoom per page load; later view changes are explicit.
-  let laptopClickZoomAvailable = true;
-  document.querySelector('.foreground-plane').addEventListener('click',event=>{
-    if(!laptopClickZoomAvailable || mobile() || document.documentElement.dataset.mode === 'simple') return;
-    if(event.target.closest('.camera-controls')) return;
-    if(!event.target.closest('#screenFrame,.laptop-cutout')) return;
-    laptopClickZoomAvailable = false;
-    setZoom(true);
+  document.addEventListener('keydown',e=>{
+    if(e.key!=='Escape'||document.documentElement.dataset.mode==='simple')return;
+    if(!$('#startMenu').hidden)setMenu(false);
+    else if(windows.some(el=>!el.hidden&&el.classList.contains('maximized'))){
+      windows.forEach(el=>el.classList.remove('maximized'));
+    }else if(zoomed&&!mobile())setZoom(false);
   });
-  $('#viewButton').addEventListener('click',()=>{laptopClickZoomAvailable=false;setZoom(true);});
-  $('#deskViewButton').addEventListener('click',()=>{laptopClickZoomAvailable=false;setZoom(false);});
+  function setZoom(value) {
+    zoomed=value;
+    scene.classList.toggle('zoomed',value);
+    $('#deskViewButton').setAttribute('aria-pressed',String(!value));
+    $('#viewButton').setAttribute('aria-pressed',String(value));
+    window.prepareRoom();
+  }
+  frame.addEventListener('click',event=>{
+    if(zoomed||mobile()||document.documentElement.dataset.mode==='simple')return;
+    if(!event.target.closest('button,a,.window,.taskbar,#startMenu'))setZoom(true);
+  });
+  $('#viewButton').addEventListener('click',()=>setZoom(true));
+  $('#deskViewButton').addEventListener('click',()=>setZoom(false));
   let bootCycle = 0, laptopBooted = false;
   let mode = document.documentElement.dataset.mode, laptopScroll = 0, simpleScroll = 0;
   const bootDelay = ms => new Promise(resolve=>setTimeout(resolve,ms));
@@ -125,11 +132,6 @@
   }
   function replay(){setZoom(false);bootDesktop();}
   $('#replayButton').addEventListener('click',replay);
-  // The room remains stationary; only explicit Desk/PC view changes move it.
-  function resetCamera() {
-    ['--camera-x','--camera-y','--yaw','--pitch'].forEach(name=>scene.style.removeProperty(name));
-  }
-  resetCamera();
 
   // A stable accessible heading accompanies the visual type/delete loop.
   const intro = $('#typedIntro'), introMotion = matchMedia('(prefers-reduced-motion:reduce)');
@@ -150,7 +152,7 @@
   }
   function restartIntro() {clearTimeout(introTimer);phraseIndex=0;letterIndex=0;deleting=false;typeIntro();}
   introMotion.addEventListener('change',restartIntro);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(introTimer);resetCamera();}else typeIntro();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(introTimer);}else typeIntro();});
   intro.textContent = '';
   function clock(){const now=new Date();$('#clock').textContent=now.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});$('#clock').dateTime=now.toISOString();}
   function applyMode(next, focus = false) {
@@ -160,7 +162,7 @@
     const simple = mode === 'simple';
     $('.experience').hidden = simple;$('.analog-lens').hidden = simple;
     $('#simplePage').hidden = !simple;$('#simpleModeButton').hidden = simple;
-    clearTimeout(introTimer);resetCamera();setMenu(false);
+    clearTimeout(introTimer);setMenu(false);
     if(simple) {++bootCycle;setBootState('ready');$('#bootNote').classList.add('dismissed');$('#bootNote').setAttribute('aria-hidden','true');}
     else {window.prepareRoom();resize();if(!laptopBooted) bootDesktop();else typeIntro();}
     if(changed || focus) requestAnimationFrame(()=>{
