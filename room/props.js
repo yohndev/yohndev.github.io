@@ -1,0 +1,88 @@
+import {CircleGeometry,Group} from './vendor/three.core.min.js';
+import {paint} from './surfaces.js';
+
+export const manilaTime = new Intl.DateTimeFormat('en-GB',{
+  timeZone:'Asia/Manila',hour:'2-digit',minute:'2-digit',hourCycle:'h23'
+});
+
+// Seven segments, starting at the top and going clockwise, then the middle.
+const digits=['abcdef','bc','abdeg','abcdg','bcfg','acdfg','acdefg','abc','abcdefg','abcdfg'];
+function clockFace(c,time,armed){
+  c.fillStyle='#1b1114';
+  c.fillRect(0,0,512,184);
+  c.save();
+  c.transform(1,0,-.07,1,22,18);
+  const segments=[[9,0,61,11],[69,8,11,60],[69,80,11,60],[9,137,61,11],
+                  [0,80,11,60],[0,8,11,60],[9,69,61,11]];
+  for(const [i,x] of [23,125,0,268,370].entries()){
+    if(i===2)continue;
+    const lit=digits[Number(time[i])];
+    segments.forEach(([a,b,w,h],j)=>{
+      const on=lit.includes('abcdefg'[j]);
+      c.fillStyle=on?'#ff9958':'#422021';
+      c.shadowColor='#ff3512';
+      c.shadowBlur=on?13:0;
+      c.fillRect(x+a,b,w,h);
+    });
+  }
+  c.fillStyle='#ff9958';c.shadowBlur=10;
+  for(const y of [39,94])c.fillRect(230,y,14,14);
+  if(armed)c.fillRect(466,4,14,14);
+  c.restore();
+}
+
+export function addProps(scene,{group,box,mesh,cylinder,face}){
+  const clock=group(scene,.639,0,.558);
+  clock.name='Alarm clock';
+  clock.rotation.y=-.32;
+  clock.scale.setScalar(.88);
+  for(const x of [-.078,.078])box(clock,x,.007,0,.036,.014,.057,'#281b1b',.005);
+  box(clock,0,.058,0,.224,.098,.085,'#a74728',.014);
+  box(clock,0,.058,.041,.207,.084,.013,'#351e18',.006);
+  box(clock,-.021,.109,-.003,.092,.009,.031,'#f6ce91',.004);
+  for(const x of [.05,.079])cylinder(clock,x,.108,-.003,.01,.011,.009,'#342222');
+  const display=paint(512,184,()=>{});
+  face(clock,0,.058,.048,.186,.067,display);
+  let previous='';
+  function updateClock(date,armed=false){
+    const time=manilaTime.format(date);
+    if(previous===time+armed)return;
+    previous=time+armed;
+    clockFace(display.image.getContext('2d'),time,armed);
+    display.needsUpdate=true;
+  }
+  updateClock(new Date());
+
+  const robot=group(scene,-.702,0,.43);
+  robot.name='Tiny robot';
+  robot.rotation.y=.32;
+  for(const x of [-.039,.039]){
+    cylinder(robot,x,.017,0,.009,.010,.034,'#392925');
+    box(robot,x,.007,.005,.022,.014,.033,'#251e1f',.005);
+  }
+  const body=new Group();
+  robot.add(body);
+  body.position.y=.094;
+  body.rotation.x=-.12;
+  box(body,0,0,0,.128,.132,.094,'#fff1c5',.016);
+  box(body,0,.068,0,.032,.009,.019,'#332525',.004);
+  cylinder(body,0,.004,.047,.048,.049,.005,'#a3815c',36).rotation.x=Math.PI/2;
+  mesh(body,new CircleGeometry(.046,40),'#090e18',0,.004,.050,null,false);
+  const eyes=paint(256,256,()=>{});
+  mesh(body,new CircleGeometry(.045,40),'#ffffff',0,.004,.051,eyes,false);
+  function expression(happy){
+    const c=eyes.image.getContext('2d');
+    c.fillStyle='#090e18';c.fillRect(0,0,256,256);
+    c.save();
+    c.shadowColor='#00caff';c.shadowBlur=22;
+    c.strokeStyle=c.fillStyle='#5ce5ff';c.lineWidth=14;c.lineCap='round';
+    for(const x of [94,162]){
+      c.beginPath();
+      if(happy){c.arc(x,137,19,Math.PI,2*Math.PI);c.stroke();}
+      else {c.roundRect(x-23,106,46,46,10);c.fill();}
+    }
+    c.restore();eyes.needsUpdate=true;
+  }
+  expression(false);
+  return {clock,robot,body,expression,updateClock};
+}

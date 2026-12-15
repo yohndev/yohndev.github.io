@@ -31,26 +31,26 @@ function tooth(c,w,h,amount,rng) {
   c.putImageData(buffer,0,0);
 }
 
-export function wall() {
+export function wall(lit=true) {
   return paint(2048,1024,(c,w,h)=>{
     const rng=randomStream(310);
     c.fillStyle='#4f3025'; c.fillRect(0,0,w,h);
     pool(c,1024,635,780,650,'#ad6746');
-    pool(c,1460,805,345,320,'#ec7e31');
-    pool(c,1430,841,190,144,'#ffb34a');
+    if(lit)pool(c,1460,805,345,320,'#ec7e31');
+    if(lit)pool(c,1430,841,190,144,'#ffb34a');
     pool(c,630,820,225,255,'#261917c9');
     pool(c,1000,1030,1280,86,'#180f0be0');
     tooth(c,w,h,15,rng);
   });
 }
 
-export function walnut() {
+export function walnut(lit=true) {
   return paint(3072,1280,(c,w,h)=>{
     const rng=randomStream(43);
     c.fillStyle='#814328'; c.fillRect(0,0,w,h);
     pool(c,1550,484,1120,720,'#bc6936');
-    pool(c,2025,375,323,433,'#ffad4f');
-    pool(c,2010,493,153,395,'#ffb3539e');
+    if(lit)pool(c,2025,375,323,433,'#ffad4f');
+    if(lit)pool(c,2010,493,153,395,'#ffb3539e');
     for(let i=0;i<6100;i++){
       const y=rng()*h,x=rng()*w-320,length=42+550*rng();
       c.strokeStyle=rng()>.42?'#39170929':'#ffd49720';
@@ -68,7 +68,7 @@ export function walnut() {
     }
     // Desk runs from z = -.42 to 1.58, width 4.8.
     c.translate(w/2,269); c.scale(640,640);
-    for(const [x,z,rx,rz] of [[-.87,-.10,.14,.13],[-.62,.14,.105,.105],[.67,.074,.15,.068],[.918,-.088,.125,.115]]){
+    for(const [x,z,rx,rz] of [[-.87,-.10,.14,.13],[-.62,.14,.105,.105],[.67,.074,.15,.068],[.918,-.088,.125,.115],[-.702,.43,.077,.061],[.639,.558,.118,.057]]){
       pool(c,x-.075,z+.01,rx*2,rz*1.6,'#170d0dd9',-.22);
       pool(c,x,z,rx*1.28,rz*1.25,'#120707');
       pool(c,x,z,rx*1.12,rz*1.10,'#130908');

@@ -1,3 +1,4 @@
+import {addProps} from './props.js';
 import * as T from './vendor/three.core.min.js';
 import { RoundedBoxGeometry } from './vendor/RoundedBoxGeometry.js';
 import { randomStream, paint, wall, walnut, label, speckle, idleScreen } from './surfaces.js';
@@ -61,8 +62,10 @@ export function buildRoom(images,seed) {
     g.setIndex(indices);g.computeVertexNormals();return g;
   }
 
-  face(scene,0,1.2,-.42,4.8,2.4,wall());
-  face(scene,0,0,.58,4.8,2,walnut()).rotation.x=-Math.PI/2;
+  const backdrop=face(scene,0,1.2,-.42,4.8,2.4,wall());
+  const desk=face(scene,0,0,.58,4.8,2,walnut());
+  desk.rotation.x=-Math.PI/2;
+  const props=addProps(scene,{group,box,mesh,cylinder,face});
   // A soft alpha shadow follows each print independently of the wall texture.
   const shadow=paint(128,128,c=>{
     c.shadowColor='#180b08';c.shadowBlur=9;c.fillStyle='#190c07';c.fillRect(10,10,108,108);
@@ -159,19 +162,21 @@ export function buildRoom(images,seed) {
   glass.material.transparent=true;
   face(frame,.065,-.071,.021,.093,.096,label('note')).rotation.z=.085;
 
+  const stand=group(scene,0,0,0);
   const bronze='#98562b',brass='#b37943';
-  cylinder(scene,.918,.018,-.088,.124,.129,.036,bronze,24);
-  cylinder(scene,.918,.039,-.088,.096,.121,.013,brass,24);
+  cylinder(stand,.918,.018,-.088,.124,.129,.036,bronze,24);
+  cylinder(stand,.918,.039,-.088,.096,.121,.013,brass,24);
   const arm=[[.918,.045,-.088],[.918,.132,-.088],[1.035,.342,-.109],[.868,.464,-.086]];
   arm.forEach((point,i)=>{
-    if(i)rod(scene,arm[i-1],point,.018,bronze);
+    if(i)rod(stand,arm[i-1],point,.018,bronze);
     const [x,y,z]=point;
-    rod(scene,[x,y,z-.029],[x,y,z+.029],.035,bronze,12);
-    rod(scene,[x,y,z+.03],[x,y,z+.036],.022,brass,12);
+    rod(stand,[x,y,z-.029],[x,y,z+.029],.035,bronze,12);
+    rod(stand,[x,y,z+.03],[x,y,z+.036],.022,brass,12);
   });
-  const lamp=group(scene,.739,.501,-.086);lamp.rotation.z=-.256;
-  box(lamp,0,0,0,.31,.069,.086,bronze,.03);
-  face(lamp,0,-.024,.041,.259,.025,null,'#fff4aa').rotation.x=.39;
+  const lamp=group(stand,.739,.501,-.086);lamp.rotation.z=-.256;
+  const shade=box(lamp,0,0,0,.31,.069,.086,bronze,.03);
+  const bulb=face(lamp,0,-.024,.041,.259,.025,null,'#fff4aa');
+  bulb.rotation.x=.39;
   const glow=face(lamp,0,-.032,.055,.49,.195,paint(256,96,c=>poolGlow(c)));
   Object.assign(glow.material,{transparent:true,blending:T.AdditiveBlending,depthWrite:false});
   function poolGlow(c){
@@ -183,6 +188,27 @@ export function buildRoom(images,seed) {
   bakeLight(scene);
   // Batch static colored details per prop while retaining independent picking and transforms.
   for(const prop of [laptop,plant,mug])batchSolids(prop);
+  const warm=[backdrop.material.map,desk.material.map];
+  let dim;
+  const tints=new Map();
+  scene.traverse(m=>{
+    if(m.isMesh && m!==bulb && m!==glow &&
+      (m.material.vertexColors || m.parent===scene || m.parent===frame || m.name.startsWith('Print '))){
+      tints.set(m.material,m.material.color.clone());
+    }
+  });
+  function setLight(on){
+    if(!on && !dim)dim=[wall(false),walnut(false)];
+    [backdrop.material.map,desk.material.map]=on?warm:dim;
+    glow.visible=on;
+    bulb.material.color.set(on?'#fff4aa':'#816c61');
+    const dusk=new T.Color('#7d91aa');
+    for(const [material,tint] of tints){
+      material.color.copy(tint);
+      if(!on)material.color.multiply(dusk);
+    }
+  }
+  scene.userData.desk={...props,frame,stand,shade,setLight};
   scene.updateMatrixWorld(true);
   return scene;
 }
