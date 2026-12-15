@@ -73,22 +73,44 @@ html[data-mode=laptop] .experience { filter:none; perspective:none; background:#
     background:#22150f70;
   }
 }
-.desk-dialog {
-  max-width:92vw; max-height:92svh; color:#26241c; background:var(--paper);
-  border:3px solid; border-color:#fff8df #52473c #52473c #fff8df;
-  padding:3px; font:700 16px var(--mono); box-shadow:7px 8px 0 #1e0d0a80;
+
+.prop-view {
+  position:fixed; inset:0; margin:auto; padding:0; border:0;
+  width:100vw; height:100dvh; max-width:none; max-height:none;
+  background:transparent; color:#fff0d2; font:700 15px var(--mono);
 }
-.desk-dialog::backdrop {background:#100b0bbd}
-.desk-dialog header,.desk-dialog footer {display:flex; align-items:center; justify-content:space-between; gap:10px}
-.desk-dialog header {color:#fff9df; background:#074643; padding:4px 5px 4px 10px}
-.desk-dialog button {
-  padding:5px 10px; color:#28231c; background:var(--paper);
+.prop-view[open] {display:grid; place-items:center}
+.prop-view::backdrop {background:#120e0bbd; backdrop-filter:blur(4px)}
+.prop-stack {position:relative; display:grid; justify-items:center; margin:48px auto 12px}
+.prop-view canvas {
+  display:block; width:min(94vw,540px,calc((100dvh - 200px)*1.85)); aspect-ratio:1.85;
+  filter:drop-shadow(0 16px 14px #0e060882); outline:none;
+}
+.photo-view canvas {
+  width:min(96vw,850px,calc((100dvh - 68px)*1.24)); aspect-ratio:1.24;
+  touch-action:none;cursor:grab;
+}
+.photo-view canvas:active {cursor:grabbing}
+.prop-view button {
+  padding:8px; color:#28231c; background:var(--paper);
   border:2px solid; border-color:#fff8df #564b40 #564b40 #fff8df;
 }
-.desk-dialog button:active {border-color:#564b40 #fff8df #fff8df #564b40}
-.desk-dialog form {padding:18px 14px; width:min(342px,84vw)}
-.desk-dialog input {display:block; width:100%; padding:8px; margin-top:8px; font:700 25px var(--mono); color:#ffad71; background:#201517; color-scheme:dark}
-.desk-dialog p {font:15px/1.4 var(--mono); margin:12px 0 18px}
-.desk-dialog footer {justify-content:flex-end}
-.desk-dialog figure {margin:10px; padding:6px; background:#fff3cd; box-shadow:0 1px 3px #53331e80}
-.desk-dialog img {display:block; width:min(78vw,93svh,807px); height:auto}
+.prop-view button:active {border-color:#564b40 #fff8df #fff8df #564b40}
+.prop-view .prop-close {
+  position:absolute; right:3%; top:-39px; width:38px; height:38px;
+  background:#251b18; color:#fff1cf; border:1px solid #c7ad87; font-size:22px; line-height:1;
+}
+.prop-view form {
+  background:#201918f5; border:1px solid #b08b60; padding:12px;
+  box-shadow:3px 4px #120a09; width:min(94vw,405px);
+  font-size:13px;
+}
+.prop-view form:not([hidden]) {display:flex; align-items:flex-end; flex-wrap:wrap; gap:8px}
+.prop-view label {flex:1; min-width:135px}
+.prop-view input {display:block; width:100%; margin-top:5px; height:36px; padding:4px; font:700 16px var(--mono); color:#ffb079; background:#110e0d; color-scheme:dark}
+.prop-view p {width:100%; margin:3px 0 0; font:13px/1.4 var(--mono); color:#e8c8a2}
+@media(max-height:410px) {
+  .prop-view:not(.photo-view) canvas {width:min(72vw,240px)}
+  .prop-stack {margin:12px auto}
+  .prop-view .prop-close {top:0;right:0;z-index:1}
+}

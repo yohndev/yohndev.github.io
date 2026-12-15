@@ -1,24 +1,6 @@
 import {Box3,Vector3} from './vendor/three.core.min.js';
 import {manilaTime} from './props.js';
-import {photo} from './model.js';
-
-function makeDialog(title,content){
-  const dialog=document.createElement('dialog');
-  dialog.className='desk-dialog';
-  dialog.setAttribute('aria-label',title);
-  dialog.innerHTML='<header><strong></strong><button type="button" aria-label="Close">×</button></header>'+content;
-  dialog.querySelector('strong').textContent=title;
-  dialog.querySelector('button').onclick=()=>dialog.close();
-  dialog.addEventListener('click',event=>{
-    if(event.target===dialog)dialog.close();
-  });
-  // Let the native dialog consume Escape before the phone preview or the OS.
-  dialog.addEventListener('keydown',event=>{
-    if(event.key==='Escape')event.stopPropagation();
-  });
-  document.body.append(dialog);
-  return dialog;
-}
+import {inspector} from './inspect.js';
 
 export function deskControls(scene,props,schedule){
   const {clock,robot,body,frame,shade}=props;
@@ -58,26 +40,18 @@ export function deskControls(scene,props,schedule){
     schedule();
   });
   light.setAttribute('aria-pressed','true');
-  const picture=makeDialog('My Why','<figure><img alt="Photobooth keepsake with a checked border and stars"></figure>');
-  control(frame,'View framed photo',()=>{
-    picture.querySelector('img').src=new URL(photo,import.meta.url).href;
-    picture.showModal();
-  });
-
-  const alarm=makeDialog('Alarm clock',`
-    <form>
-      <label>Philippine time <input type="time" required></label>
-      <p>Keep this page open for the alarm.</p>
-      <footer><button type="button" hidden>Clear alarm</button><button>Set alarm</button></footer>
-    </form>`);
-  const form=alarm.querySelector('form'),input=form.querySelector('input');
-  const clear=form.querySelector('button'),note=form.querySelector('p');
+  const viewer=inspector(schedule);
+  const pictureButton=control(frame,'View framed photo',()=>viewer.open(frame,pictureButton,true));
+  const {form}=viewer,input=form.querySelector('input');
+  const clear=form.querySelector('[type=button]'),note=form.querySelector('p');
+  const submit=form.querySelector('[type=submit]');
   let due=0,timer,audio;
   const alarmButton=control(clock,'Set alarm',()=>{
     input.value=manilaTime.format(new Date(due||Date.now()+5*60000));
     clear.hidden=!due;
     note.textContent=due?'Alarm set for '+manilaTime.format(new Date(due))+' Philippine time.':'Keep this page open for the alarm.';
-    alarm.showModal();
+    submit.textContent=due?'Update alarm':'Set alarm';
+    viewer.open(clock,alarmButton,false);
     input.focus();
   });
   function tick(){
@@ -87,7 +61,8 @@ export function deskControls(scene,props,schedule){
       note.textContent='It’s '+manilaTime.format(new Date(due))+' in the Philippines. Time’s up!';
       due=0;
       clear.hidden=true;
-      if(!alarm.open)alarm.showModal();
+      submit.textContent='Set alarm';
+      viewer.open(clock,alarmButton,false);
       if(audio?.state==='running'){
         for(const delay of [0,.22,.55,.77]){
           const tone=audio.createOscillator(),gain=audio.createGain(),t=audio.currentTime+delay;
@@ -103,6 +78,7 @@ export function deskControls(scene,props,schedule){
     const time=manilaTime.format(new Date(now));
     alarmButton.setAttribute('aria-label',time+' Philippine time. '+(due?'Edit alarm':'Set alarm'));
     props.updateClock(new Date(now),Boolean(due));
+    viewer.draw();
     schedule();
     timer=setTimeout(tick,60000-now%60000+15);
   }
@@ -117,9 +93,9 @@ export function deskControls(scene,props,schedule){
         audio.resume().catch(()=>{});
       }catch{ /* Keep the visual alarm available when audio is disabled. */ }
     }
-    alarm.close();tick();
+    viewer.dismiss();tick();
   };
-  clear.onclick=()=>{due=0;alarm.close();tick()};
+  clear.onclick=()=>{due=0;viewer.dismiss();tick()};
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
   tick();
 
