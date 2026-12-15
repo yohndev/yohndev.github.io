@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 716" width="1200" height="716" role="img" aria-labelledby="t d">
+<title id="t">Yohan OS · Desk lighting and camera positions</title>
+<desc id="d">Overhead diagram. The brass lamp on the right lights the frame and desk, while a broad fill from the left opens the shadows. The camera advances along the center line.</desc>
+<defs>
+<radialGradient id="key"><stop stop-color="#ffb344" stop-opacity=".72"/><stop offset="1" stop-color="#ffab49" stop-opacity="0"/></radialGradient>
+<radialGradient id="fill"><stop stop-color="#bfd9ce" stop-opacity=".27"/><stop offset="1" stop-color="#c4dfd3" stop-opacity="0"/></radialGradient>
+<marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path fill="#ffe3ae" d="M0 0L6 3 0 6Z"/></marker>
+</defs>
+<rect width="1200" height="716" fill="#121e20"/>
+<g fill="#f8eed9" font-family="Segoe UI,Arial,sans-serif">
+<text x="54" y="60" font-size="30" font-weight="600">Yohan OS   /   Light &amp; camera</text>
+<g font-family="Consolas,monospace" font-size="16" fill="#9fc9be"><text x="1146" y="57" text-anchor="end">02   /   OVERHEAD STUDY</text>
+<text x="54" y="112">WALL   ·   SEVEN PRINTS</text><text x="1146" y="112" text-anchor="end">SCHEMATIC   /   NO SCALE</text></g>
+<rect x="54" y="135" width="1092" height="365" rx="8" fill="#42332a" stroke="#987259"/>
+<path d="M54 135H1146" stroke="#b99170" stroke-width="7"/>
+<ellipse cx="928" cy="288" rx="306" ry="206" fill="url(#key)"/>
+<ellipse cx="265" cy="356" rx="380" ry="295" fill="url(#fill)"/>
+<g stroke="#b99f82" stroke-width="2" fill="#242c2b">
+<circle cx="165" cy="229" r="61"/><circle cx="294" cy="338" r="48"/>
+<rect x="105" y="394" width="195" height="81" rx="4" transform="rotate(4 202 435)"/>
+<rect x="408" y="241" width="384" height="217" rx="12"/>
+<path d="M416 250H784" stroke="#65c7b4" stroke-width="9"/>
+<rect x="527" y="373" width="146" height="68" rx="4" fill="none" opacity=".65"/>
+<rect x="843" y="325" width="154" height="44" rx="5" transform="rotate(-7 920 347)"/>
+<circle cx="1062" cy="212" r="45"/>
+</g>
+<path d="M1062 212L1020 196 903 218" stroke="#e9b066" stroke-width="10" fill="none" stroke-linecap="round"/>
+<path d="M958 208L848 228" stroke="#fff1bb" stroke-width="15" stroke-linecap="round"/>
+<g font-size="19" text-anchor="middle"><text x="165" y="235">Plant</text><text x="294" y="345">Mug</text><text x="204" y="442">Notebook</text><text x="600" y="317">Laptop</text><text x="920" y="354">Frame</text></g>
+<g fill="none" stroke="#ffe3ae" stroke-width="2" marker-end="url(#arrow)"><path d="M894 236L826 309"/><path d="M911 201L866 145"/><path d="M313 530L393 378"/></g>
+<path d="M600 638V267" stroke="#9bdaca" stroke-width="2" stroke-dasharray="5 7"/>
+<g fill="#a4e1ce" stroke="#142322" stroke-width="3"><circle cx="600" cy="535" r="9"/><circle cx="600" cy="634" r="9"/></g>
+<g font-size="18"><text x="624" y="541">PC View</text><text x="624" y="640">Desk View</text>
+<text x="54" y="568" fill="#a4e1ce" font-weight="700">B   /   Broad fill</text><text x="54" y="600">4200 K from upper left</text><text x="54" y="630">Keep leaf detail in shadow.</text>
+<text x="837" y="568" fill="#ffcb83" font-weight="700">A   /   Lamp and bounce</text><text x="837" y="600">2800 K from upper right</text><text x="837" y="630">Warm pool across walnut.</text></g></g></svg>
