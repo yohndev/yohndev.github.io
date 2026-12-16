@@ -42,12 +42,12 @@ export function addLibrary(parent,{group,box,mesh,geo,cylinder,rod,face}){
     for(let i=0;i<uv.count;i++)uv.setY(i,1-(index+1-.94*uv.getY(i)-.03)/titles.length);
     mesh(spine,sheet,'#ffffff',0,0,.0766,map);
   }
-  const top=shelf.high+shelf.board/2;
+  const top=shelf.low+shelf.board/2;
   const contact=paint(128,64,(c,w,h)=>{
     c.shadowColor='#170c07';c.shadowBlur=8;c.fillStyle='#27150fbd';
     c.fillRect(8,6,w-16,h-12);
   });
-  for(const [x,y,w] of [[-1.63,top,.32],[-1.347,top,.147],[-1.01,shelf.low+shelf.board/2,.35]]){
+  for(const [x,y,w] of [[-1.63,top,.32],[-1.347,top,.147],[-1.967,top,.35]]){
     const shade=face(library,x,y+.0006,-.21,w,.186,contact);
     shade.rotation.x=-Math.PI/2;
     Object.assign(shade.material,{transparent:true,depthWrite:false});
@@ -62,11 +62,11 @@ export function addLibrary(parent,{group,box,mesh,geo,cylinder,rod,face}){
   let y=shelf.low+shelf.board/2;
   for(let i=0;i<3;i++){
     const h=[.039,.034,.029][i];
-    book(i+6,-1.01+.006*i,y+h/2,-.213+i*.009,.314-.02*i,h,0);
+    book(i+6,-1.967+.006*i,y+h/2,-.213+i*.009,.314-.02*i,h,0);
     y+=h+.002;
   }
 
-  // The orbiter sits on a small angled display stand on the top shelf.
+  // The original books and orbiter share the long ledge beside the short bay.
   const stand=group(library,-1.347,top,-.218);
   cylinder(stand,0,.008,0,.063,.071,.016,'#302627',32);
   rod(stand,[0,.014,0],[0,.10,0],.006,'#c69453');

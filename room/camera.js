@@ -33,11 +33,8 @@ export function positionCamera(camera,width,height,t,dx=0,dy=0,clock=0){
   const depth=frontZ-panel.z;
   // Project the front edge at 94% of the resting view.
   const eye=(.44*deskSpan-.295)*(deskSpan*deskFocal-depth)/depth;
-  // Ease into a parallel shelf view beyond the original hover range.
-  const shelfView=MathUtils.smoothstep(-dx,.18,1.72);
-  const aimX=mix(deskCenter+dx*.38,dx,shelfView)*(1-t);
-  const x=mix(dx*(1-t),aimX,shelfView),y=mix(eye+dy+.54*shelfView,.356,t);
-  const aimY=mix(.295+.112*shelfView-dy*.48,.352,t);
+  const x=dx*(1-t),y=mix(eye+dy,.356,t);
+  const aimX=(deskCenter+dx*.38)*(1-t),aimY=mix(.295-dy*.48,.352,t);
   const zoom=alarm.scale/.88;
   const nearSpan=Math.max(.30,.43/aspect)*zoom;
   const z=mix(distance+panel.z,alarm.z+nearSpan*focal,clock);

@@ -3,11 +3,11 @@ import {shelf} from './layout.js';
 export function addHardware({item,print,tools}){
   const {box,rod,cylinder}=tools;
   const metal='#c5c9c6',ink='#202329',gold='#d9b65a';
-  const floor=.066+shelf.board/2;
+  const floor=shelf.low+shelf.board/2;
   for(const uno of [true,false]){
-    const x=uno?-2.579:-2.365,h=uno ? .138 : .15,w=uno?1.31:.56;
-    const yaw=uno?-.131:.218;
-    const p=item(uno?'Arduino Uno':'ESP32-WROOM-32UE',x,floor,uno?-.234:-.222,h,
+    const x=uno?-1.015:-.878,h=uno ? .12 : .124,w=uno?1.31:.56;
+    const yaw=uno?-.23:.16;
+    const p=item(uno?'Arduino Uno':'ESP32-WROOM-32UE',x,floor,uno?-.214:-.204,h,
       h*w*1.39,.193,yaw);
     // The Uno rests on the board, the ESP on its two rows of pins.
     p.position.y=floor+h*(uno ? .0175 : .125);
