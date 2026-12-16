@@ -11,13 +11,13 @@ html[data-mode=laptop] .experience { filter:none; perspective:none; background:#
     background:center/100% 100% no-repeat url('./desk.webp');
     transform:translate(-50%,-50%)!important;rotate:none;transition:none;
   }
-  #scene.zoomed:not(.room-ready){transform:translate(-50%,-50%) scale(2.16)!important;transform-origin:50% 40%}
+  #scene.zoomed:not(.room-ready){transform:translate(-50%,-50%) scale(2.12)!important;transform-origin:50% 41.5%}
   #scene.room-ready {width:min(100%,365vh);height:min(100%,80vw);aspect-ratio:auto;background:none}
   #scene:not(.zoomed) #desktop {cursor:zoom-in}
   #scene #desktop :is(.window,.taskbar,#startMenu) {cursor:auto}
   #scene .foreground-plane {position:absolute;inset:0;pointer-events:none;translate:none}
   #screenFrame {
-    left:30.81%;top:26.47%;width:38.38%;height:38.68%;border:0;transform:none;
+    left:29.37%;top:24.70%;width:41.265%;height:41.58%;border:0;transform:none;
     transform-origin:0 0;box-shadow:0 0 7px #042321ae,0 0 20px #50cac32e,0 0 56px #32baa82e;pointer-events:auto;filter:none;
   }
   #scene.room-ready #typedIntro {text-shadow:0 0 5px #d9fff681,0 0 17px #93fff560,2px 2px #253f38}

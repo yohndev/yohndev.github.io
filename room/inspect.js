@@ -76,7 +76,7 @@ export function inspector(schedule,scene,camera,shadowFrame){
     if(!item)return false;
     if(!home.photo){
       const rect=scene.getBoundingClientRect();
-      const bottom=new Vector3(.639,0,.61).project(camera);
+      const bottom=item.localToWorld(new Vector3(0,0,.059)).project(camera);
       const target=rect.top+(1-bottom.y)*rect.height/2+12;
       form.style.top=Math.max(4,Math.min(target,innerHeight-form.offsetHeight-8))+'px';
       form.style.opacity=String(MathUtils.clamp((travel-.75)*4,0,1));
@@ -92,7 +92,7 @@ export function inspector(schedule,scene,camera,shadowFrame){
       if(Math.abs(angle-goal)<.001)angle=goal;
     }
     const eye=camera.position;
-    const distance=Math.max(.36,.43/camera.aspect)/(2*Math.tan(camera.fov*Math.PI/360));
+    const distance=item.scale.x*Math.max(.36,.43/camera.aspect)/(2*Math.tan(camera.fov*Math.PI/360));
     const center=new Vector3(0,0,0).unproject(camera).sub(eye);
     center.multiplyScalar(-distance/center.z).add(eye);
     // Lift clear of the keyboard first, then bring the print towards the eye.

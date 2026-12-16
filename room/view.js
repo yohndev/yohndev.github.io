@@ -2,7 +2,7 @@ import {deskControls} from './desk-controls.js';
 import {createBloom} from './bloom.js';
 import { WebGLRenderer, PerspectiveCamera, TextureLoader, SRGBColorSpace, Raycaster, Vector2 } from './vendor/three.module.min.js';
 import {buildRoom, prints, photo} from './model.js';
-import {positionCamera} from './camera.js';
+import {positionCamera,fitPlant} from './camera.js';
 
 export async function createView(scene,frame,focusLaptop) {
   const canvas=document.createElement('canvas');
@@ -83,6 +83,7 @@ export async function createView(scene,frame,focusLaptop) {
     if(w<1||h<1)return;
     if(w!==width||h!==height){
       width=w;height=h;
+      fitPlant(props.plant,camera,w,h);
       renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6,Math.sqrt(3500000/(w*h))));
       renderer.setSize(w,h,false);
     }
@@ -101,7 +102,8 @@ export async function createView(scene,frame,focusLaptop) {
     raycaster.setFromCamera(pointer,camera);
     if(raycaster.intersectObject(props.stand,true).some(hit=>!hit.object.material.transparent))return 'lamp';
     if(raycaster.intersectObject(laptop,true).length)return 'laptop';
-    if(raycaster.intersectObjects([props.mug,props.plant],true).length)return 'prop';
+    if(raycaster.intersectObjects([props.mug,props.plant,props.shelf],true)
+      .some(hit=>!hit.object.material.transparent))return 'prop';
     return null;
   }
   canvas.addEventListener('pointerdown',e=>{
