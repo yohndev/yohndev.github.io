@@ -134,13 +134,14 @@ export function buildRails(frame,{mesh,box,cylinder}){
     geometry.setAttribute('position',new Float32BufferAttribute(positions,3));
     geometry.setAttribute('uv',new Float32BufferAttribute(uv,2));
     geometry.setIndex(index);geometry.computeVertexNormals();
-    mesh(frame,geometry,['#ffe3c3','#e4bb96','#f8c793','#ffdbaf'][side],0,0,0,wood,false);
+    mesh(frame,geometry,['#ffe3c3','#e4bb96','#f8c793','#ffdbaf'][side],0,0,0,wood,false).userData.finish='wood';
   }
   // Brass retaining tabs fasten the wooden backing.
   for(const x of [-.091,.091])for(const sign of [-1,1]){
     const y=sign*.103;
-    box(frame,x,sign*.096,-.017,.011,.025,.0026,'#ac793f',.0012);
+    box(frame,x,sign*.096,-.017,.011,.025,.0026,'#ac793f',.0012).userData.finish='metal';
     const screw=cylinder(frame,x,y,-.019,.0035,.0035,.002,'#e4b878',14);
+    screw.userData.finish='metal';
     screw.rotation.x=Math.PI/2;
     box(frame,x,y,-.0203,.0052,.0009,.0005,'#3d271b').rotation.z=sign*.6+x*6;
   }

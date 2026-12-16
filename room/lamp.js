@@ -34,7 +34,7 @@ export function addLamp(scene,{group,box,cylinder,rod,mesh,face}){
   const copper=paint(768,256,(c,w,h)=>{
     const g=c.createLinearGradient(0,0,w,0);
     for(const [u,tone] of [[0,'#6d331e'],[.18,'#44201b'],[.32,'#874228'],[.406,'#b06548'],
-      [.426,'#c88259'],[.445,'#ffdeb4'],[.46,'#d28d64'],[.50,'#9c4e32'],[.60,'#562820'],
+      [.426,'#c88259'],[.445,'#da9c71'],[.46,'#d28d64'],[.50,'#9c4e32'],[.60,'#562820'],
       [.67,'#d09056'],[.71,'#42211b'],[1,'#6d331e']])g.addColorStop(u,tone);
     c.fillStyle=g;c.fillRect(0,0,w,h);
     const patina=c.createLinearGradient(0,0,0,h);
@@ -48,6 +48,7 @@ export function addLamp(scene,{group,box,cylinder,rod,mesh,face}){
   });
   const shade=mesh(head,new CylinderGeometry(.052,.146,.147,48,1,true,Math.PI),'#ffffff',0,0,0,copper,false);
   shade.material.side=FrontSide;
+  shade.userData.finish='copper';
   const reflector=paint(128,128,(c,w,h)=>{
     const g=c.createLinearGradient(0,0,0,h);
     g.addColorStop(0,'#ffefac');g.addColorStop(.63,'#ffc182');g.addColorStop(1,'#cb7748');
@@ -65,5 +66,10 @@ export function addLamp(scene,{group,box,cylinder,rod,mesh,face}){
     c.fillStyle=g;c.fillRect(0,0,1,1);
   }));
   Object.assign(glow.material,{transparent:true,blending:AdditiveBlending,depthWrite:false});
+  stand.traverse(part=>{
+    if(part.isMesh&&part.material.vertexColors&&part.geometry.type!=='TubeGeometry'){
+      part.userData.finish='metal';
+    }
+  });
   return {stand,shade,glow,bulb,inside};
 }

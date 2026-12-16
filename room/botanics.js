@@ -90,7 +90,7 @@ function foliage(plant,{mesh,rod,geo}){
   });
   const geometry=geo(vertices,indices);
   geometry.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
-  mesh(plant,geometry,'#ffffff',0,0,0,atlas);
+  mesh(plant,geometry,'#ffffff',0,0,0,atlas).userData.finish='leaf';
 }
 
 export function addBotanics(scene,tools){
@@ -99,7 +99,7 @@ export function addBotanics(scene,tools){
   const mug=group(scene,-.62,0,.14);
   const vessel=(parent,profile,map,n)=>{
     const path=profile.map(([r,y])=>new T.Vector2(r,y));
-    mesh(parent,new T.LatheGeometry(path,n,-Math.PI),'#ffffff',0,0,0,map);
+    mesh(parent,new T.LatheGeometry(path,n,-Math.PI),'#ffffff',0,0,0,map).userData.finish=parent===plant?'clay':'ceramic';
   };
   vessel(plant,[[.062,.002],[.083,.003],[.084,.012],[.079,.017],[.098,.043],[.122,.105],[.125,.13],[.121,.152],[.113,.172],[.113,.183],[.124,.185],[.125,.201],[.122,.207],[.111,.207],[.106,.201],[.106,.188]],glaze(true),26);
   cylinder(plant,0,.19,0,.108,.104,.008,'#402519',24);
@@ -114,12 +114,13 @@ export function addBotanics(scene,tools){
   cylinder(mug,0,.008,0,.101,.101,.016,'#a67851',32,speckle());
   vessel(mug,[[.054,.016],[.064,.017],[.065,.021],[.072,.025],[.076,.033],[.077,.044],[.079,.181],[.08,.193],[.079,.197],[.077,.199],[.074,.198],[.072,.195],[.071,.176]],glaze(false),36);
   const handle=new T.CatmullRomCurve3([[-.071,.164,0],[-.107,.164,0],[-.126,.145,0],[-.127,.093,0],[-.105,.062,0],[-.071,.055,0]].map(p=>new T.Vector3(...p)));
-  mesh(mug,new T.TubeGeometry(handle,20,.011,8),'#f6e6cc',0,0,0);
-  cylinder(mug,0,.178,0,.072,.072,.004,'#301811',36);
+  mesh(mug,new T.TubeGeometry(handle,20,.011,8),'#f6e6cc',0,0,0).userData.finish='ceramic';
+  cylinder(mug,0,.178,0,.072,.072,.004,'#301811',36).userData.finish='ceramic';
   mesh(mug,new T.TorusGeometry(.069,.0015,4,32),'#9b572e',0,.18,0).rotation.x=Math.PI/2;
   const glint=mesh(mug,new T.TorusGeometry(.064,.0016,4,14,1.65),'#ffd8a7',0,.1805,0);
   glint.rotation.x=-Math.PI/2;glint.rotation.z=.22;
   const decal=mesh(mug,new T.CylinderGeometry(.0796,.0782,.104,24,1,true,-.73,1.46),'#fff7e9',0,.107,0,label('nasa'));
+  decal.userData.finish='ceramic';
   decal.material.alphaTest=.4;decal.rotation.y=.27;
   return {plant,mug};
 }

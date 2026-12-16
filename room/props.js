@@ -41,13 +41,18 @@ export function addProps(scene,{group,box,mesh,cylinder,face}){
   clock.rotation.y=-.32;
   clock.scale.setScalar(.88);
   for(const x of [-.078,.078])box(clock,x,.007,0,.036,.014,.057,'#281b1b',.005);
-  box(clock,0,.058,0,.224,.098,.085,'#a74728',.014);
-  box(clock,0,.058,.041,.207,.084,.013,'#351e18',.006);
-  box(clock,0,.058,.043,.203,.08,.011,'#251b19',.005);
-  box(clock,-.021,.109,-.003,.092,.009,.031,'#f6ce91',.004);
+  box(clock,0,.058,0,.224,.098,.085,'#a74728',.014).userData.finish='plastic';
+  box(clock,0,.058,.041,.207,.084,.013,'#351e18',.006).userData.finish='metal';
+  box(clock,0,.058,.043,.203,.08,.011,'#251b19',.005).userData.finish='plastic';
+  box(clock,-.021,.109,-.003,.092,.009,.031,'#f6ce91',.004).userData.finish='plastic';
   for(const x of [.05,.079])cylinder(clock,x,.108,-.003,.01,.011,.009,'#342222');
+  // Molded grooves in the snooze switch and a sliver of brass below the lens.
+  for(let i=-3;i<=3;i++){
+    box(clock,-.021+i*.009,.1134,-.003,.0015,.0005,.019,'#b98c62');
+  }
+  box(clock,0,.018,.047,.185,.0015,.001,'#d9a062').userData.finish='metal';
   const display=paint(512,184,()=>{});
-  face(clock,0,.058,.049,.186,.067,display);
+  face(clock,0,.058,.049,.186,.067,display).userData.finish='display';
   let previous='';
   function updateClock(date,armed=false){
     const time=manilaTime.format(date);
@@ -69,12 +74,17 @@ export function addProps(scene,{group,box,mesh,cylinder,face}){
   robot.add(body);
   body.position.y=.094;
   body.rotation.x=-.12;
-  box(body,0,0,0,.128,.132,.094,'#fff1c5',.016);
+  box(body,0,0,0,.128,.132,.094,'#fff1c5',.016).userData.finish='plastic';
   box(body,0,.068,0,.032,.009,.019,'#332525',.004);
-  cylinder(body,0,.004,.047,.048,.049,.005,'#a3815c',36).rotation.x=Math.PI/2;
+  const bezel=cylinder(body,0,.004,.047,.048,.049,.005,'#a3815c',36);
+  bezel.rotation.x=Math.PI/2;
+  bezel.userData.finish='metal';
+  for(const side of [-1,1])for(let i=-2;i<=2;i++){
+    box(body,side*.064,-.032,.006*i,.0005,.021,.002,'#6a4e36');
+  }
   mesh(body,new CircleGeometry(.046,40),'#090e18',0,.004,.050,null,false);
   const eyes=paint(256,256,()=>{});
-  mesh(body,new CircleGeometry(.045,40),'#ffffff',0,.004,.051,eyes,false);
+  mesh(body,new CircleGeometry(.045,40),'#ffffff',0,.004,.051,eyes,false).userData.finish='display';
   function expression(happy){
     const c=eyes.image.getContext('2d');
     c.fillStyle='#090e18';c.fillRect(0,0,256,256);

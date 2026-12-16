@@ -45,6 +45,7 @@ export function laptopDetails(laptop,rows,{box,face,cylinder}){
   const palm=face(laptop,0,.0578,.471,.974,.207,finish);
   palm.rotation.x=-Math.PI/2;
   palm.name='Palm rest';
+  palm.userData.finish='metal';
   box(laptop,0,.019,.588,.995,.003,.004,'#4d362e',.001);
   box(laptop,.411,.031,.596,.027,.006,.002,'#2e251b',.001);
   face(laptop,.411,.031,.598,.019,.0035,null,'#78ffbe');
