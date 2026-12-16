@@ -3,30 +3,38 @@ import {clock as alarm,plant as pot} from './layout.js';
 import {panel,frontZ} from './model.js';
 
 const mix=MathUtils.lerp;
-const restingSpan=aspect=>Math.max(1.265,2.22/aspect);
+// Keep the keyboard and foreground controls in shot as the lens tightens.
+const restingSpan=aspect=>Math.max(1.077,2.44/aspect);
+// Balance the taller plant against the radio and mouse at the right edge.
+const deskCenter=.045;
+const baseFocal=1/(2*Math.tan(34*Math.PI/360));
+const restingFocal=span=>Math.max(baseFocal,2.62/span);
 
 // Fit once on resize. Keep the pot fixed in the world during drags and zooms.
 export function fitPlant(plant,camera,width,height){
   const aspect=width/height;
-  const span=restingSpan(aspect)-2*(pot.z-panel.z)*Math.tan(camera.fov*Math.PI/360);
+  const heightAtLid=restingSpan(aspect);
+  const span=heightAtLid-(pot.z-panel.z)/restingFocal(heightAtLid);
   // The foliage reaches farther left than right of the pot center.
-  plant.position.x=-span*aspect/2+.024;
+  plant.position.x=-span*aspect/2+.024+deskCenter*(span/heightAtLid);
 }
 
 // Keep the screen parallel to the image plane. Off-axis projection lets the
 // camera travel around the desk without skewing the interactive HTML.
 export function positionCamera(camera,width,height,t,dx=0,dy=0,clock=0){
   const aspect=width/height;
-  const focal=1/(2*Math.tan(camera.fov*Math.PI/360));
   const deskSpan=restingSpan(aspect);
+  const deskFocal=restingFocal(deskSpan);
+  const focal=mix(baseFocal,deskFocal,(1-t)*(1-clock));
+  camera.fov=360/Math.PI*Math.atan(.5/focal);
   const focusSpan=Math.max(panel.height/.894,panel.width/(aspect*.88));
   const span=mix(deskSpan,focusSpan,t);
   const distance=span*focal;
   const depth=frontZ-panel.z;
   // Project the front edge at 94% of the resting view.
-  const eye=(.44*deskSpan-.295)*(deskSpan*focal-depth)/depth;
+  const eye=(.44*deskSpan-.295)*(deskSpan*deskFocal-depth)/depth;
   const x=dx*(1-t),y=mix(eye+dy,.356,t);
-  const aimX=dx*.17*(1-t),aimY=mix(.295-dy*.18,.352,t);
+  const aimX=(deskCenter+dx*.17)*(1-t),aimY=mix(.295-dy*.18,.352,t);
   const zoom=alarm.scale/.88;
   const nearSpan=Math.max(.30,.43/aspect)*zoom;
   const z=mix(distance+panel.z,alarm.z+nearSpan*focal,clock);
