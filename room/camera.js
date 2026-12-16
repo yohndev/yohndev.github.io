@@ -34,7 +34,7 @@ export function positionCamera(camera,width,height,t,dx=0,dy=0,clock=0){
   // Project the front edge at 94% of the resting view.
   const eye=(.44*deskSpan-.295)*(deskSpan*deskFocal-depth)/depth;
   const x=dx*(1-t),y=mix(eye+dy,.356,t);
-  const aimX=(deskCenter+dx*.17)*(1-t),aimY=mix(.295-dy*.18,.352,t);
+  const aimX=(deskCenter+dx*.38)*(1-t),aimY=mix(.295-dy*.48,.352,t);
   const zoom=alarm.scale/.88;
   const nearSpan=Math.max(.30,.43/aspect)*zoom;
   const z=mix(distance+panel.z,alarm.z+nearSpan*focal,clock);

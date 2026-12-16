@@ -1,4 +1,5 @@
-import {WebGLRenderer,Scene,Vector2,Vector3,Raycaster,Quaternion,MathUtils} from './vendor/three.module.min.js';
+import {createSurface} from './surface.js';
+import {Scene,Vector2,Vector3,Raycaster,Quaternion,MathUtils} from './vendor/three.module.min.js';
 
 // The transparent surface carries the frame above the live HTML desktop.
 // Both layers use the same camera and world coordinates.
@@ -36,8 +37,7 @@ export function inspector(schedule,scene,camera,shadowFrame){
     if(item===object&&direction>=0)return;
     if(item)restore();
     if(photo&&!renderer){
-      renderer=new WebGLRenderer({alpha:true,antialias:true});
-      renderer.domElement.className='held-frame';
+      renderer=createSurface(true,schedule);
       scene.append(renderer.domElement);
     }
     home={photo,parent:object.parent,position:object.position.clone(),rotation:object.quaternion.clone()};
@@ -82,11 +82,7 @@ export function inspector(schedule,scene,camera,shadowFrame){
       form.style.opacity=String(MathUtils.clamp((travel-.75)*4,0,1));
       return !!direction;
     }
-    if(width!==w||height!==h){
-      width=w;height=h;
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
-      renderer.setSize(w,h,false);
-    }
+    width=w;height=h;
     if(!drag){
       angle=MathUtils.lerp(angle,goal,reduced.matches?1:1-Math.exp(-delta/64));
       if(Math.abs(angle-goal)<.001)angle=goal;
@@ -103,8 +99,9 @@ export function inspector(schedule,scene,camera,shadowFrame){
     item.position.z+=.12*Math.sin(Math.PI*p);
     item.quaternion.slerpQuaternions(home.rotation,straight,p);
     item.quaternion.multiply(spin.setFromAxisAngle(axis,angle));
-    renderer.render(foreground,camera);
-    return !!direction||(!drag&&angle!==goal);
+    const moving=!!direction||(!drag&&angle!==goal);
+    renderer.render(foreground,camera,w,h,moving||!!drag);
+    return moving;
   }
   function hit(e){
     const r=scene.getBoundingClientRect();
@@ -133,7 +130,7 @@ export function inspector(schedule,scene,camera,shadowFrame){
     drag.velocity=da/Math.max(8,e.timeStamp-drag.last);
     drag.last=e.timeStamp;drag.x=e.clientX;angle+=da;schedule();
   };
-  modal.onlostpointercapture=e=>{
+  modal.onpointerup=modal.onpointercancel=modal.onlostpointercapture=e=>{
     if(!drag||drag.id!==e.pointerId)return;
     const speed=e.timeStamp-drag.last<90?drag.velocity:0;
     goal=Math.round((angle+MathUtils.clamp(speed*105,-1.45,1.45))/Math.PI)*Math.PI;

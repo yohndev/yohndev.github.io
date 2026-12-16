@@ -4,7 +4,7 @@ import {inspector} from './inspect.js';
 
 export function deskControls(scene,props,schedule,camera,requestDraw){
   const {clock,robot,body,frame,shade}=props;
-  const buttons=[];
+  const buttons=[],actions=new Map();
   const point=new Vector3();
   function control(object,label,onClick){
     const button=document.createElement('button');
@@ -19,6 +19,7 @@ export function deskControls(scene,props,schedule,camera,requestDraw){
     for(const x of [min.x,max.x])for(const y of [min.y,max.y])for(const z of [min.z,max.z]){
       corners.push(new Vector3(x,y,z));
     }
+    actions.set(object,button);
     buttons.push({button,corners});
     return button;
   }
@@ -120,5 +121,5 @@ export function deskControls(scene,props,schedule,camera,requestDraw){
     body.position.y=.094+.009*Math.sin(Math.PI*t);
     return t<1;
   }
-  return {project,animate,light,viewer};
+  return {project,animate,light,viewer,actions};
 }

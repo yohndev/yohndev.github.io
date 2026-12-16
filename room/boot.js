@@ -11,7 +11,11 @@
     loading=import('./view.js')
       .then(({createView})=>createView(scene,frame,()=>document.getElementById('viewButton').click()))
       .then(update=>{sync=update;sync()})
-      .catch(error=>console.warn('Using the static desk preview.',error));
+      .catch(error=>{
+        loading=null;
+        console.warn('Using the static desk preview.',error);
+        scene.addEventListener('pointerdown',window.prepareRoom,{once:true});
+      });
   };
   function showDesk(open){
     scene.classList.toggle('inspect',open);
@@ -36,4 +40,6 @@
     if(scene.classList.contains('inspect'))showDesk(false);
     window.prepareRoom();
   }).observe(document.documentElement,{attributes:true,attributeFilter:['data-mode']});
+  // The room can start independently of the desktop app scripts.
+  window.prepareRoom();
 })();
