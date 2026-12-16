@@ -1,4 +1,5 @@
-import {BufferGeometry,Float32BufferAttribute} from './vendor/three.core.min.js';
+import {paint} from "./surfaces.js";
+import {TorusGeometry,SphereGeometry,BufferGeometry,Float32BufferAttribute} from './vendor/three.core.min.js';
 
 export const figureArt=['riddler','laptopDoll','sleepyDoll'].map(id=>'./art/'+id+'.png');
 
@@ -12,7 +13,7 @@ function sculpt(parent,mesh,map,[width,height,cx,top,bottom],finish){
     if(!groups.has(material))groups.set(material,{points:[],uv:[],index:[]});
     const {points,uv,index}=groups.get(material);
     const start=points.length/3;
-    const sides=32;
+    const sides=20;
     const signed=v=>Math.sign(v)*Math.abs(v)**roundness;
     let count=0;
     function ring(y,left,right,radius,offset=0){
@@ -33,7 +34,7 @@ function sculpt(parent,mesh,map,[width,height,cx,top,bottom],finish){
     // Cubic interpolation rounds shoulders, cheekbones and sleeve bends.
     for(let i=0;i<rows.length-1;i++){
       const a=rows[Math.max(0,i-1)],b=rows[i],c=rows[i+1],d=rows[Math.min(rows.length-1,i+2)];
-      const steps=Math.min(5,Math.ceil((c[0]-b[0])/8));
+      const steps=Math.min(4,Math.ceil((c[0]-b[0])/11));
       for(let j=0;j<steps;j++){
         const t=j/steps;
         const at=k=>{
@@ -58,14 +59,13 @@ function sculpt(parent,mesh,map,[width,height,cx,top,bottom],finish){
       geometry.setIndex(index);geometry.computeVertexNormals();
       const m=mesh(parent,geometry,'#ffffff',0,0,0,map);
       m.userData.finish=name;
-      m.userData.paintedFigure=true;
       m.material.alphaTest=.48;
     }
   }
   return {part,finishModel};
 }
 
-function riddler(parent,mesh,map){
+function riddler(parent,mesh,map,{box,rod}){
   const {part,finishModel}=sculpt(parent,mesh,map,[800,800,400,74,724],'vinyl');
   // Stitched hood with a raised nose, recessed vents and brow folds.
   part([[74,381,418,14],[80,309,491,79],[97,261,539,134],[128,227,573,160],
@@ -103,9 +103,22 @@ function riddler(parent,mesh,map){
       [714,280,370,76],[721,287,338,53]]),24,.66);
   }
   finishModel();
+  // Give the lenses a raised, rounded rim and arms that wrap around the hood.
+  for(const s of [-1,1]){
+    const rim=mesh(parent,new TorusGeometry(.108,.009,6,24),'#b3c3ae',s*.171,.199,.298);
+    rim.scale.set(1.11,.85,1);
+    rim.userData.finish='glass';
+    box(parent,s*.305,.244,.12,.024,.032,.286,'#9aaa96',.009).userData.finish='plastic';
+    box(parent,s*.304,.244,.258,.04,.043,.049,'#adbaa5',.008).userData.finish='plastic';
+  }
+  box(parent,0,.23,.302,.102,.019,.024,'#acbda5',.008).userData.finish='glass';
+  rod(parent,[-.148,-.069,.185],[.27,-.125,.185],.014,'#a6afa0').userData.finish='metal';
+  for(let i=0;i<3;i++){
+    mesh(parent,new SphereGeometry(.009,8,6),'#253021',.003,-.135-i*.046,.12).userData.finish='vinyl';
+  }
 }
 
-function laptop(parent,mesh,map){
+function laptop(parent,mesh,map,{group,box,rod}){
   const {part,finishModel}=sculpt(parent,mesh,map,[736,736,370,8,732],'phosphor');
   part([[9,425,453,12],[16,387,494,49],[33,350,531,86],[65,314,567,125],
     [115,284,597,151],[167,275,605,163],[220,283,596,148],[266,307,572,119],
@@ -120,10 +133,6 @@ function laptop(parent,mesh,map){
     [649,295,426,58],[685,287,407,55],[714,326,393,39],[730,372,382,6]],77);
   part([[319,498,515,8,0],[359,483,545,32,0],[422,480,559,45,12],
     [467,399,548,42,50],[486,399,524,34,68],[501,412,450,15,84]],22);
-  // Keyboard tray and the thin lip of the tilted lid.
-  part([[507,352,533,48],[518,319,540,69],[531,366,483,47],[540,403,425,12]],100,.32,'plastic');
-  part([[343,131,356,4,36],[348,129,364,8,35],[510,178,413,8,3],
-    [519,191,415,8,1],[528,307,414,6,0],[538,405,414,4,0]],175,.28,'plastic');
   finishModel();
   // The reference looks down on the seated toy. Flatten the seat and soles
   // onto the book while keeping the printed perspective of the legs.
@@ -138,9 +147,26 @@ function laptop(parent,mesh,map){
     }
     geometry.computeVertexNormals();
   }
+  // Hinge, key bed and lid occupy separate planes in front of the hands.
+  const tray=group(parent,-.055,-.205,.178);
+  tray.rotation.y=-.65;
+  box(tray,0,0,0,.36,.018,.22,'#91bc56',.007).userData.finish='plastic';
+  for(let row=0;row<3;row++)box(tray,0,.01,.02+row*.023,.293,.005,.016,'#558238');
+  rod(tray,[-.153,.01,.098],[.153,.01,.098],.011,'#618835');
+  const lid=group(tray,0,.006,.099);
+  lid.rotation.x=.28;
+  box(lid,0,.126,0,.36,.256,.021,'#92cb56',.009).userData.finish='plastic';
+  box(lid,0,.126,-.011,.326,.22,.003,'#384a32');
+  const emblem=mesh(lid,new SphereGeometry(.041,16,10),'#e4eea6',0,.127,.011);
+  emblem.scale.z=.12;
+  for(const side of [-1,1]){
+    const eye=mesh(lid,new SphereGeometry(.004,8,6),'#455b32',side*.013,.132,.016);
+    eye.scale.y=1.4;
+  }
+  box(lid,0,.113,.016,.015,.003,.002,'#455b32');
 }
 
-function sleepy(parent,mesh,map){
+function sleepy(parent,mesh,map,{rod}){
   const {part,finishModel}=sculpt(parent,mesh,map,[900,600,520,170,505],'phosphor');
   part([[171,506,525,8],[175,491,540,24],[187,472,558,43],[209,455,578,60],
     [234,448,584,68],[257,451,580,63],[277,463,569,50],[294,486,547,29],
@@ -164,16 +190,36 @@ function sleepy(parent,mesh,map){
   part([[310,486,492,5,-35],[328,471,495,13,-28],[356,457,478,13,-18],
     [374,453,497,17,0],[391,457,508,19,9],[404,471,502,13,12],[407,488,495,5,11]],75);
   finishModel();
+  // Emboss the sleepy expression along the curve of the cheek.
+  const point=(x,y)=>[(x-520)/335,(337.5-y)/335,
+    (68*Math.sqrt(1-((x-516)/68)**2-((y-234)/67)**2)+1)/335];
+  for(const [x,y] of [[478,254],[520,239]]){
+    const mid=point(x,y-1);
+    rod(parent,point(x-6,y+3),mid,.005,'#343b20',6);
+    rod(parent,mid,point(x+6,y-2),.005,'#343b20',6);
+  }
+  rod(parent,point(505,278),point(522,271),.006,'#343b20',6);
 }
 
-export function addFigures({item,top,bookTop,tools:{mesh},images}){
+export function addFigures({item,top,bookTop,tools,images}){
   const models=[
-    [riddler,item('Riddler vinyl figure',-.775,top,-.203,.17,.139,.117,.265)],
-    [laptop,item('Smiski with laptop',-.996,bookTop,-.222,.121,.087,.111,.34)],
-    [sleepy,item('Sleepy Smiski',-.916,bookTop,-.23,.131,.087,.111,.32)]
+    [riddler,item('Riddler vinyl figure',-.775,top,-.203,.17,.139,.117,.055)],
+    [laptop,item('Smiski with laptop',-.996,bookTop,-.222,.121,.087,.111,.50)],
+    [sleepy,item('Sleepy Smiski',-.916,bookTop,-.23,.131,.087,.111,.16)]
   ];
   models.forEach(([build,group],i)=>{
     group.userData.figure=true;
-    build(group,mesh,images[figureArt[i]]);
+    // Keep the recognizable paint at miniature scale without full photo detail.
+    const image=images[figureArt[i]]?.image;
+    const map=image && paint(320,Math.round(320*image.height/image.width),(ctx,w,h)=>{
+      ctx.imageSmoothingQuality='high';
+      // Fill the transparent margins where the hood curves away from the print.
+      if(build===riddler){
+        ctx.fillStyle='#48583d';ctx.fillRect(0,0,w,h*.5);
+        ctx.fillStyle='#2f3828';ctx.fillRect(0,h*.5,w,h*.5);
+      }
+      ctx.drawImage(image,0,0,w,h);
+    });
+    build(group,tools.mesh,map,tools);
   });
 }

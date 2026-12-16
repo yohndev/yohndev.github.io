@@ -35,15 +35,17 @@ export function bakeLight(scene){
       const neck=phosphor ? .08 : 0;
       const occlusion=figure?(.56+.44*smooth(height,-.505,-.415))*
         (1-.29*(1-smooth(Math.abs(height-neck),.006,.095))):1;
-      if(mesh.userData.paintedFigure){
-        // Keep the printed shading and let the rounded surfaces catch the room lights.
-        const light=(.77+.14*up+.10*front+.11*sideLight+.07*Math.max(0,n.dot(key)))*(.65+.35*occlusion);
+      if(figure){
+        // A broad key and cooler bounce give each miniature a readable shadow side.
+        const keySide=Math.max(0,n.dot(key));
+        const light=(.30+.32*up+.21*front+.31*sideLight+.55*keySide)*occlusion;
         if(phosphor){
-          lit.setXYZ(i,light*.92,light*.94,light*.9);
-          dim.setXYZ(i,light*.8,light*1.14,light*.58);
+          const resin=.25+.64*light;
+          lit.setXYZ(i,resin*1.02,resin,resin*.89);
+          dim.setXYZ(i,resin*.79,resin*1.14,resin*.57);
         }else{
-          lit.setXYZ(i,light*1.06,light,light*.95);
-          dim.setXYZ(i,light*.27,light*.38,light*.49);
+          lit.setXYZ(i,light*1.17,light*1.02,light*.87);
+          dim.setXYZ(i,light*.34,light*.43,light*.54);
         }
         continue;
       }
