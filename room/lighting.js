@@ -35,6 +35,18 @@ export function bakeLight(scene){
       const neck=phosphor ? .08 : 0;
       const occlusion=figure?(.56+.44*smooth(height,-.505,-.415))*
         (1-.29*(1-smooth(Math.abs(height-neck),.006,.095))):1;
+      if(mesh.userData.paintedFigure){
+        // Keep the printed shading and let the rounded surfaces catch the room lights.
+        const light=(.77+.14*up+.10*front+.11*sideLight+.07*Math.max(0,n.dot(key)))*(.65+.35*occlusion);
+        if(phosphor){
+          lit.setXYZ(i,light*.92,light*.94,light*.9);
+          dim.setXYZ(i,light*.8,light*1.14,light*.58);
+        }else{
+          lit.setXYZ(i,light*1.06,light,light*.95);
+          dim.setXYZ(i,light*.27,light*.38,light*.49);
+        }
+        continue;
+      }
       const visibility=occlusion*contact*(.79+.21*smooth(p.z,-.17,.24))*recess;
       const ambient=visibility*(.119+.355*sideLight+.148*front+.104*up);
       // The teal panel illuminates the keys and the inward faces of nearby props.
@@ -48,15 +60,6 @@ export function bakeLight(scene){
       // The hood shades the upper wall. Soft cutoffs and a broad secondary
       // source on the walnut keep the undersides warm without flattening them.
       const down=.30+.70*smooth(key.y,-.15,.53);
-      if(phosphor){
-        // Soft backlit resin, with the strongest glow at the curved edges.
-        const rim=(1-front)**2, keySide=Math.max(0,n.dot(key));
-        const wrap=occlusion*(.39+.35*up+.15*front+.14*sideLight+.20*keySide+.15*rim);
-        lit.setXYZ(i,wrap*1.08,wrap,wrap*(.95+.56*up));
-        const glow=occlusion*(.55+.19*up+.26*rim+.11*sideLight);
-        dim.setXYZ(i,glow*.84,glow*1.16,glow*.70);
-        continue;
-      }
       const direct=recess*down*Math.max(0,(n.dot(key)+.105)/1.105)/(.29+2.23*distanceSq);
       const poolDistance=(p.x-lamp.x)**2+(p.z-.20)**2;
       const reflected=(.35+.65*Math.max(0,-n.y))/
