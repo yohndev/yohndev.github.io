@@ -36,10 +36,15 @@ export async function createView(scene,frame,focusLaptop) {
   let x=0,y=0,goalX=0,goalY=0;
   scene.prepend(canvas);
   const props=room.userData.desk;
-  const controls=deskControls(scene,props,schedule,camera);
+  let backgroundValid=false;
+  const controls=deskControls(scene,props,schedule,camera,requestDraw);
   const {viewer}=controls;
 
   function schedule(){
+    backgroundValid=false;
+    requestDraw();
+  }
+  function requestDraw(){
     if(!request&&active&&!lost&&!document.hidden)request=requestAnimationFrame(draw);
   }
   function draw(now){
@@ -59,10 +64,14 @@ export async function createView(scene,frame,focusLaptop) {
       'translate3d('+rect.x+'px,'+rect.y+'px,0) scale('+rect.w/1080+','+rect.h/648+')');
     controls.project(camera,width,height,!target&&amount<.01&&!viewer.active);
     const moving=controls.animate(now,reduce.matches);
-    bloom.render(room,camera);
     const inspecting=viewer.render(width,height,delta);
+    // The lifted frame has its own transparent canvas. Keep the room's last
+    // composite while it turns, unless a clock tick, resize or animation intervenes.
+    const stationary=viewer.holdingFrame&&!moving&&phase===1;
+    if(!stationary||!backgroundValid)bloom.render(room,camera);
+    backgroundValid=stationary;
     scene.classList.add('room-ready');
-    if(inspecting||moving||phase<1||Math.abs(goalX-x)+Math.abs(goalY-y)>.00005)schedule();
+    if(inspecting||moving||phase<1||Math.abs(goalX-x)+Math.abs(goalY-y)>.00005)requestDraw();
   }
   function sync(){
     active=document.documentElement.dataset.mode!=='simple'&&(!mobile.matches||scene.classList.contains('inspect'));

@@ -148,5 +148,6 @@ export function inspector(schedule,scene,camera,shadowFrame){
   };
   modal.oncancel=e=>{e.preventDefault();dismiss()};
   return {form,open,dismiss,advance,render,restore,
+    get holdingFrame(){return !!item&&home.photo&&travel===1&&!direction},
     get active(){return Boolean(item)},get clock(){return item&&!home.photo?travel:0}};
 }

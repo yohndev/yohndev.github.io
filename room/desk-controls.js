@@ -2,7 +2,7 @@ import {Box3,Vector3} from './vendor/three.core.min.js';
 import {manilaTime} from './props.js';
 import {inspector} from './inspect.js';
 
-export function deskControls(scene,props,schedule,camera){
+export function deskControls(scene,props,schedule,camera,requestDraw){
   const {clock,robot,body,frame,shade}=props;
   const buttons=[];
   const point=new Vector3();
@@ -40,7 +40,7 @@ export function deskControls(scene,props,schedule,camera){
     schedule();
   });
   light.setAttribute('aria-pressed','true');
-  const viewer=inspector(schedule,scene,camera,props.shadowFrame);
+  const viewer=inspector(requestDraw,scene,camera,props.shadowFrame);
   const pictureButton=control(frame,'View framed photo',()=>viewer.open(frame,pictureButton,true));
   const {form}=viewer,input=form.querySelector('input');
   const clear=form.querySelector('[type=button]'),note=form.querySelector('p');
