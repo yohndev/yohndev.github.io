@@ -1,4 +1,4 @@
-import {IcosahedronGeometry,TorusGeometry,CatmullRomCurve3,TubeGeometry,Vector3} from './vendor/three.core.min.js';
+import {Raycaster,BufferGeometry,Float32BufferAttribute,IcosahedronGeometry,TorusGeometry,CatmullRomCurve3,TubeGeometry,Vector3} from './vendor/three.core.min.js';
 import {RoundedBoxGeometry} from './vendor/RoundedBoxGeometry.js';
 import {paint} from './surfaces.js';
 
@@ -30,43 +30,72 @@ export function addFigures({item,top,bookTop,tools}){
     return mesh(p,facet(new TorusGeometry(r,t,6,16)),tint,x,y,z);
   }
   const p=item('Riddler vinyl figure',-.775,top,-.203,.14,.113,.096,.025);
-  const mask='#617c58',coat='#546947',black='#252d21',boots='#43503d',trim='#b2bdb1';
+  const mask='#617c58',coat='#546947',black='#252d21',boots='#43503d',trim='#a7b9a7';
   p.userData.figure=true;
-  const hood=mesh(p,new RoundedBoxGeometry(.611,.50,.448,1,.112),mask,0,.246,0);
+  // Horizontal sections run from the hem to the crown. The cheek bulge,
+  // narrowing brow and domed top each get their own planes.
+  function sculpt(rows,tint,x=0,z=0,round=.55){
+    const points=[],indices=[],sides=24;
+    const power=v=>Math.sign(v)*Math.abs(v)**round;
+    rows.forEach(([y,w,d,offset=0],row)=>{
+      for(let i=0;i<sides;i++){
+        const a=i*Math.PI*2/sides;
+        points.push(w*power(Math.sin(a)),y,d*power(Math.cos(a))+offset);
+        if(!row)continue;
+        const j=(row-1)*sides+i,k=(row-1)*sides+(i+1)%sides;
+        indices.push(j,k,j+sides,k,k+sides,j+sides);
+      }
+    });
+    const top=(rows.length-1)*sides;
+    for(let i=1;i<sides-1;i++)indices.push(0,i+1,i,top,top+i,top+i+1);
+    const shape=new BufferGeometry();
+    shape.setAttribute('position',new Float32BufferAttribute(points,3));
+    shape.setIndex(indices);
+    shape.computeVertexNormals();
+    return mesh(p,facet(shape,.72),tint,x,0,z);
+  }
+  const hood=sculpt([[-.005,.22,.151],[.005,.254,.188],[.032,.28,.209],
+    [.077,.299,.219],[.148,.308,.226],[.254,.302,.222],[.336,.29,.215],
+    [.39,.278,.205],[.436,.252,.182],[.468,.212,.148],[.488,.158,.101],
+    [.497,.094,.054],[.5,.035,.023]],mask);
   hood.userData.finish='plastic';
-  const pos=hood.geometry.attributes.position;
-  for(let i=0;i<pos.count;i++){
-    pos.setX(i,pos.getX(i)*(1-.078*Math.max(0,pos.getY(i)*4)));
+  // Stitched darts follow the crown down to a fork in the fabric.
+  const needle=new Raycaster();
+  function stitchPoint(x,angle){
+    // Intersect the hood in model space before the shelf transform is applied.
+    const direction=new Vector3(0,Math.cos(angle),Math.sin(angle));
+    needle.ray.origin.set(x,.24,0).add(direction);
+    needle.ray.direction.copy(direction).negate();
+    const hit=needle.intersectObject(hood,false)[0];
+    return hit.point.addScaledVector(direction,.001).toArray();
   }
-  // Preserve the smooth bevel normals across the UV seams.
-  const normals=hood.geometry.attributes.normal;
-  for(let i=0;i<pos.count;i++){
-    const y=pos.getY(i),x=pos.getX(i);
-    normals.setXYZ(i,normals.getX(i)+x*.62,normals.getY(i)+y*.8,normals.getZ(i));
-  }
-  hood.geometry.normalizeNormals();
-  hood.geometry=facet(hood.geometry,.85);
   for(let i=-2;i<=2;i++){
-    const x=i*.103;
-    curve(p,[[x,.498,-.13],[x,.498,.115],[x,.484,.176],[x+.009,.463,.201]],.0025,boots);
-    for(const y of [.464,.474])curve(p,[[x-.007,y-.005,.21],[x+.006,y+.005,.201]],.0025,coat);
+    const x=i*.099;
+    const seam=Array.from({length:7},(_,j)=>stitchPoint(x,j*.12));
+    curve(p,seam,.0033,boots);
+    for(const sign of [-1,1])curve(p,[seam[6],stitchPoint(x+sign*.007,.753),
+      stitchPoint(x+sign*.014,.787)],.0027,boots);
   }
-  for(const y of [.353,.382])curve(p,[[-.124,y,.224],[0,y+.013,.227],[.117,y,.224]],.006,'#506643');
-  oval(p,0,.154,.227,.049,.065,.053,coat);
-  oval(p,0,.127,.252,.042,.016,.021,boots);
+  curve(p,[[-.171,.34,.211],[-.105,.383,.208],[-.012,.407,.202],[.107,.393,.201]],.008,'#728961');
+  curve(p,[[-.054,.376,.209],[.035,.381,.21],[.142,.361,.207]],.005,'#46593e');
+  curve(p,[[-.092,.341,.213],[0,.347,.215],[.082,.343,.213]],.006,'#485e40');
+  sculpt([[.111,.05,.011],[.123,.056,.028],[.145,.045,.035],
+    [.174,.031,.023],[.219,.018,.009]],'#526849',0,.239,.83);
   for(const s of [-1,1]){
-    oval(p,s*.019,.126,.272,.008,.004,.004,black);
-    curve(p,[[s*.057,.156,.226],[s*.09,.116,.227],[s*.15,.117,.226]],.004,coat);
+    oval(p,s*.021,.123,.264,.012,.005,.006,black);
+    curve(p,[[s*.092,.083,.218],[s*.137,.088,.218],[s*.195,.102,.206]],.006,'#758962');
+    curve(p,[[s*.092,.057,.218],[s*.152,.053,.208],[s*.205,.064,.193]],.005,'#435b3d');
   }
-  box(p,0,.064,.224,.185,.078,.019,boots,.009);
-  box(p,0,.064,.235,.172,.067,.005,mask,.002);
+  sculpt([[.015,.081,.01],[.022,.09,.016],[.088,.098,.017],[.096,.089,.01]],boots,0,.218);
+  sculpt([[.021,.079,.006],[.086,.09,.007],[.09,.08,.005]],mask,0,.232);
   for(let row=0;row<2;row++)for(let i=0;i<6-2*row;i++)
-    oval(p,(i-2.5+row)*.026,.079-row*.032,.239,.010,.010,.003,'#10140e');
-  box(p,0,.223,.257,.095,.026,.029,trim,.009);
-  box(p,0,-.133,0,.242,.244,.165,coat,.029);
-  box(p,-.015,-.153,.083,.003,.19,.003,boots);
+    oval(p,(i-2.5+row)*.026,.069-row*.033,.239,.011,.011,.004,'#10140e');
+  curve(p,[[-.052,.224,.259],[0,.233,.253],[.052,.224,.259]],.016,trim);
+  sculpt([[-.254,.12,.08],[-.244,.127,.085],[-.18,.122,.083],[-.111,.119,.081],
+    [-.055,.14,.081],[-.012,.114,.068],[.004,.09,.063]],coat);
+  box(p,-.015,-.153,.085,.003,.19,.003,boots);
   box(p,0,-.238,.08,.211,.004,.004,boots);
-  for(const y of [-.126,-.17,-.214])oval(p,0,y,.085,.009,.009,.007,black);
+  for(const y of [-.126,-.17,-.214])oval(p,0,y,.087,.01,.01,.007,black);
   const mark=paint(96,128,c=>{
     c.fillStyle='#eee4c9';c.font='bold 94px serif';c.fillText('?',22,99);
     for(const [x,y] of [[11,53],[76,73],[44,5],[43,113]]){c.fillRect(x,y,9,2);c.fillRect(x+3,y-3,2,9)}
@@ -74,41 +103,54 @@ export function addFigures({item,top,bookTop,tools}){
   const decal=face(p,.064,-.151,.085,.059,.079,mark);
   Object.assign(decal.material,{transparent:true,depthWrite:false});
   for(const s of [-1,1]){
-    const x=s*.166;
-    curve(p,[[s*.107,.104,.225],[s*.172,.116,.225],[s*.22,.118,.221]],.004,coat);
+    const x=s*.169;
     curve(p,[[s*.098,-.023,.071],[s*.056,-.06,.087],[0,-.085,.087]],.011,mask);
+    curve(p,[[s*.093,-.033,.077],[s*.06,-.072,.084],[s*.018,-.088,.084]],.005,'#394e32');
     box(p,s*.079,-.103,.083,.067,.015,.009,mask,.004);
-    oval(p,x,.202,.224,.097,.072,.027,'#f0cbb4');
-    oval(p,x,.204,.252,.052,.054,.016,'#141713').userData.finish='glass';
-    oval(p,x-.015,.226,.268,.009,.009,.002,'#bdc9b6');
+    oval(p,x,.195,.223,.101,.075,.032,'#f0cbb4');
+    oval(p,x,.195,.252,.053,.055,.018,'#141713').userData.finish='glass';
+    oval(p,x-.016,.216,.27,.008,.008,.002,'#bdc9b6');
     oval(p,x+.022,.176,.266,.004,.004,.002,'#81918b');
-    curve(p,[[x-.085,.258,.272],[x-.048,.288,.274],[x+.006,.297,.272]],.003,'#e6ecdb');
-    const rim=ring(p,x,.209,.258,.106,.016,trim);
-    rim.scale.set(1.16,.86,1);
-    const inner=ring(p,x,.209,.267,.089,.006,'#92a48e');
-    inner.scale.set(1.17,.86,1);
+    // Thicker at the brow, tapering toward the lower cheek.
+    function frame(scale,radius,depth,color){
+      const path=[];
+      for(let j=0;j<16;j++){
+        const a=j*Math.PI/8,u=Math.cos(a),v=Math.sin(a);
+        const dx=.115*Math.sign(u)*Math.abs(u)**.78*(1+.09*v);
+        path.push(new Vector3(x+scale*(dx-s*.009*v),.197+scale*.088*Math.sign(v)*Math.abs(v)**.83,
+          depth-.012*s*u));
+      }
+      const loop=new CatmullRomCurve3(path,true);
+      mesh(p,facet(new TubeGeometry(loop,24,radius,7,true),.64),color,0,0,0).userData.finish='plastic';
+    }
+    frame(1,.018,.256,trim);
+    frame(.84,.008,.263,'#8fa18a');
+    curve(p,[[x-.077,.267,.273],[x-.02,.28,.277],[x+.046,.277,.274]],.0026,'#e2ebdb');
     oval(p,s*.297,.25,.263,.006,.006,.004,'#edf3e3');
     box(p,s*.286,.249,.233,.052,.035,.053,trim,.009);
-    const lens=oval(p,x,.209,.269,.118,.086,.014,'#cfe5de');
+    const lens=oval(p,x,.197,.273,.117,.088,.013,'#cfe5de');
     lens.material=lens.material.clone();
-    Object.assign(lens.material,{transparent:true,opacity:.18,depthWrite:false});
+    Object.assign(lens.material,{transparent:true,opacity:.14,depthWrite:false});
     lens.userData.finish='glass';
-    box(p,s*.302,.239,.07,.028,.028,.333,trim,.009);
-    box(p,s*.087,-.208,.085,.057,.056,.01,mask,.004);
-    box(p,s*.087,-.187,.091,.064,.015,.009,coat,.002);
-    box(p,s*.067,-.303,0,.124,.129,.13,boots,.024);
+    box(p,s*.303,.239,.092,.023,.034,.31,trim,.009);
+    box(p,s*.087,-.208,.087,.057,.056,.01,mask,.004);
+    box(p,s*.085,-.187,.095,.064,.015,.009,coat,.002);
+    sculpt([[-.353,.052,.055],[-.342,.066,.068],[-.32,.062,.067],
+      [-.306,.067,.072],[-.281,.061,.064],[-.252,.062,.067],[-.24,.053,.06]],boots,s*.066);
+    curve(p,[[s*.025,-.293,.062],[s*.07,-.309,.071],[s*.11,-.311,.06]],.005,'#526149');
+    cylinder(p,s*.069,-.368,0,.056,.055,.02,'#303829');
     cylinder(p,s*.069,-.407,0,.052,.057,.144,black);
-    oval(p,s*.077,-.463,.029,.064,.037,.093,black);
-    box(p,s*.077,-.49,.031,.116,.02,.161,black,.009);
+    oval(p,s*.08,-.46,.036,.065,.037,.106,black);
+    box(p,s*.08,-.49,.038,.12,.02,.192,'#191e18',.009);
     for(let j=0;j<3;j++)for(const sign of [-1,1]){
       const y=-.384-j*.016;
       tools.rod(p,[s*.069-.024,y,.055],[s*.069+.024,y+sign*.014,.055],.003,'#626956',5);
     }
   }
   for(const [s,y] of [[-1,-.066],[1,-.15]]){
-    curve(p,[[s*.088,-.057,0],[s*.164,-.13,.03],[s*.235,y,.116]],.042,coat);
+    curve(p,[[s*.088,-.057,0],[s*.164,-.13,.03],[s*.235,y,.116]],.049,coat);
     oval(p,s*.235,y,.119,.047,.045,.039,black);
-    for(let j=0;j<3;j++)oval(p,s*.239,y+.026-j*.02,.153,.032,.01,.016,black);
+    for(let j=0;j<3;j++)oval(p,s*.239,y+.026-j*.02,.155,.033,.012,.017,black);
   }
   ring(p,-.191,-.068,.139,.036,.011,'#b9bcb6');
   tools.rod(p,[-.154,-.075,.139],[.289,-.15,.139],.013,'#a3aba1');
