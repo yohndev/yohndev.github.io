@@ -1,3 +1,4 @@
+import {drawFace} from './robot-face.js';
 import {clock as alarm,robot as bot} from './layout.js';
 import {CircleGeometry,Group} from './vendor/three.core.min.js';
 import {paint} from './surfaces.js';
@@ -87,23 +88,7 @@ export function addProps(scene,{group,box,mesh,cylinder,face}){
   mesh(body,new CircleGeometry(.046,40),'#090e18',0,.004,.050,null,false);
   const eyes=paint(256,256,()=>{});
   mesh(body,new CircleGeometry(.045,40),'#ffffff',0,.004,.051,eyes,false).userData.finish='display';
-  function expression(happy){
-    const c=eyes.image.getContext('2d');
-    c.fillStyle='#090e18';c.fillRect(0,0,256,256);
-    c.save();
-    c.shadowColor='#00caff';c.shadowBlur=22;
-    c.strokeStyle=c.fillStyle='#5ce5ff';c.lineWidth=14;c.lineCap='round';
-    for(const x of [94,162]){
-      c.beginPath();
-      if(happy){c.arc(x,137,19,Math.PI,2*Math.PI);c.stroke();}
-      else {c.roundRect(x-23,106,46,46,10);c.fill();}
-    }
-    c.restore();
-    const glint=c.createRadialGradient(66,22,2,66,22,110);
-    glint.addColorStop(0,'#d3f7ff65');glint.addColorStop(1,'#80a2b100');
-    c.fillStyle=glint;c.fillRect(0,0,256,256);
-    eyes.needsUpdate=true;
-  }
-  expression(false);
+  const expression=(mode,t)=>drawFace(eyes,mode,t);
+  expression();
   return {clock,robot,body,expression,updateClock};
 }

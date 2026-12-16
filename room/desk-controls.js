@@ -1,9 +1,10 @@
+import {robotReactions} from './robot-face.js';
 import {Box3,Vector3} from './vendor/three.core.min.js';
 import {manilaTime} from './props.js';
 import {inspector} from './inspect.js';
 
 export function deskControls(scene,props,schedule,camera,requestDraw){
-  const {clock,robot,body,frame,shade}=props;
+  const {clock,robot,frame,shade}=props;
   const buttons=[],actions=new Map();
   const point=new Vector3();
   function control(object,label,onClick){
@@ -24,14 +25,9 @@ export function deskControls(scene,props,schedule,camera,requestDraw){
     return button;
   }
 
-  let bounce=-Infinity,smileTimer;
-  control(robot,'Say hi to the robot',()=>{
-    props.expression(true);
-    bounce=performance.now();
-    clearTimeout(smileTimer);
-    smileTimer=setTimeout(()=>{props.expression(false);schedule()},1800);
-    schedule();
-  });
+  const reactions=robotReactions(props.expression,schedule);
+  const robotButton=control(robot,'Say hi to the robot',reactions.tap);
+  let robotVisible=false;
 
   let lit=true;
   const light=control(shade,'Desk lamp',()=>{
@@ -101,6 +97,7 @@ export function deskControls(scene,props,schedule,camera,requestDraw){
   tick();
 
   function project(camera,w,h,enabled){
+    robotVisible=false;
     for(const {button,corners} of buttons){
       button.hidden=!enabled;
       if(!enabled)continue;
@@ -111,15 +108,13 @@ export function deskControls(scene,props,schedule,camera,requestDraw){
         left=Math.min(left,x);right=Math.max(right,x);
         top=Math.min(top,y);bottom=Math.max(bottom,y);
       }
+      if(button===robotButton)robotVisible=left<w&&right>0&&top<h&&bottom>0;
       Object.assign(button.style,{left:(left+right)/2+'px',top:(top+bottom)/2+'px',
         width:(right-left)+'px',height:(bottom-top)+'px'});
     }
   }
   function animate(now,reduce){
-    const t=reduce?1:Math.min(1,(now-bounce)/570);
-    body.rotation.z=t===1?0:Math.sin(2*Math.PI*t)*.17*Math.sin(Math.PI*t);
-    body.position.y=.094+.009*Math.sin(Math.PI*t);
-    return t<1;
+    return reactions.animate(now,reduce,robotVisible);
   }
   return {project,animate,light,viewer,actions};
 }

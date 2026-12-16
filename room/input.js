@@ -114,7 +114,9 @@ export function deskInput(scene,room,camera,controls,focusLaptop,available,move,
     else if(root===laptop&&!mobile.matches)focusLaptop();
   },true);
   scene.addEventListener('dblclick',e=>{
-    if(available()&&e.target.matches('.room-canvas')&&(crop.size<1||!pick(e)))reset();
+    if(!available()||!e.target.matches('.room-canvas'))return;
+    const root=pick(e);
+    if(root!==props.robot&&(crop.size<1||!root))reset();
   });
   document.addEventListener('keydown',e=>{
     if(e.key==='Escape'&&available()&&!e.target.closest?.(desktopUI))reset();
