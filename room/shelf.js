@@ -9,7 +9,7 @@ export function addShelf(scene,{group,box,face}){
   rack.userData.shelf=true;
   const {left,right,back,front,height,board:t,divider,support}=shelf;
   const depth=front-back,mid=(front+back)/2;
-  const low=.29,high=.474;
+  const {low,high}=shelf;
   const finish=paint(256,128,(c,w,h)=>{
     const rng=randomStream(361);
     const shade=c.createLinearGradient(0,0,0,h);

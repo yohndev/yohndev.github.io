@@ -100,11 +100,13 @@ export async function createView(scene,frame,focusLaptop) {
     const r=canvas.getBoundingClientRect();
     pointer.set((e.clientX-r.left)*2/r.width-1,1-(e.clientY-r.top)*2/r.height);
     raycaster.setFromCamera(pointer,camera);
-    if(raycaster.intersectObject(props.stand,true).some(hit=>!hit.object.material.transparent))return 'lamp';
-    if(raycaster.intersectObject(laptop,true).length)return 'laptop';
-    if(raycaster.intersectObjects([props.mug,props.plant,props.shelf],true)
-      .some(hit=>!hit.object.material.transparent))return 'prop';
-    return null;
+    // Check the closest solid so clicking a prop can't toggle a lamp behind it.
+    const hit=raycaster.intersectObjects([props.stand,laptop,props.mug,props.plant,
+      props.shelf,props.details],true).find(h=>!h.object.material.transparent);
+    if(!hit)return null;
+    let root=hit.object;
+    while(root.parent!==room)root=root.parent;
+    return root===props.stand?'lamp':root===laptop?'laptop':'prop';
   }
   canvas.addEventListener('pointerdown',e=>{
     suppressClick=returning=false;

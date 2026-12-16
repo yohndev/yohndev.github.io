@@ -1,3 +1,6 @@
+import {addLibrary} from './library.js';
+import {addRadio} from './radio.js';
+import {addDesktopDetails} from './desktop-details.js';
 import {addShelf} from './shelf.js';
 import {frame as picture} from './layout.js';
 import {applyReflections} from './reflections.js';
@@ -214,12 +217,18 @@ export function buildRoom(images,seed) {
   }));
   glass.material.transparent=true;
   glass.userData.finish='glass';
-  face(frame,.102,-.026,.021,.093,.096,label('note')).rotation.z=.085;
+  face(frame,.103,-.012,.021,.093,.096,label('note')).rotation.z=.085;
 
   const {stand,shade,glow,bulb,inside}=addLamp(scene,{group,box,cylinder,rod,mesh,face});
+  const details=group(scene,0,0,0);
+  details.name='Desk collection';
+  const tools={group,box,mesh,cylinder,face,rod,geo};
+  addLibrary(details,tools);
+  addRadio(details,tools);
+  addDesktopDetails(details,tools);
   bakeLight(scene);
   // Batch static colored details per prop while retaining independent picking and transforms.
-  for(const prop of [laptop,plant,mug,stand,props.body,props.clock])batchSolids(prop);
+  for(const prop of [laptop,plant,mug,stand,props.body,props.clock,details])batchSolids(prop);
   const setReflections=applyReflections(scene);
   const setDiffuse=lightSwitch(scene,frame,shade);
   const warm=[backdrop.material.map,desk.material.map];
@@ -235,7 +244,7 @@ export function buildRoom(images,seed) {
     setReflections(on);
   }
   setLight(true);
-  scene.userData.desk={...props,shelf,frame,stand,shade,setLight,mug,plant,shadowFrame};
+  scene.userData.desk={...props,details,shelf,frame,stand,shade,setLight,mug,plant,shadowFrame};
   scene.updateMatrixWorld(true);
   return scene;
 }

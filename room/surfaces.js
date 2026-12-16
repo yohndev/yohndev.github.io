@@ -1,4 +1,4 @@
-import {mug,robot,clock,lamp,bulbPosition,shelf} from './layout.js';
+import {mug,robot,clock,radio,mouse,lamp,bulbPosition,shelf} from './layout.js';
 import { CanvasTexture, SRGBColorSpace } from './vendor/three.core.min.js';
 
 export function randomStream(seed) {
@@ -154,6 +154,11 @@ export function walnut(lit=true) {
 
     c.save();c.translate(w/2,269);c.scale(640,640);
     // Soft angled penumbrae and a much tighter contact at each footprint.
+    c.save();c.translate(mouse.x,mouse.z);c.rotate(-mouse.yaw);
+    c.fillStyle='#180f0cb8';c.shadowColor='#160a09ce';c.shadowBlur=10;
+    c.fillRect(-.135,-.165,.269,.335);c.restore();
+    pool(c,radio.x,radio.z,.31,.148,'#130a08be',-radio.yaw);
+    pool(c,radio.x,radio.z,.245,.108,'#120a08ec',-radio.yaw);
     const rackZ=(shelf.front+shelf.back)/2;
     pool(c,(shelf.left+shelf.right)/2,rackZ,(shelf.right-shelf.left)*.61,.20,'#21120dca');
     for(const x of [shelf.left+shelf.board/2,shelf.right-shelf.board/2,shelf.divider,...shelf.extraSupports]){
