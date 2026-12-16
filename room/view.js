@@ -1,3 +1,4 @@
+import {artwork} from './collection.js';
 import {deskControls} from './desk-controls.js';
 import {deskInput} from './input.js';
 import {createSurface} from './surface.js';
@@ -8,7 +9,7 @@ import {positionCamera,fitPlant} from './camera.js';
 export async function createView(scene,frame,focusLaptop) {
   const loader=new TextureLoader();
   const maps={};
-  await Promise.all([...prints.map(([file])=>file),photo].map(async file=>{
+  await Promise.all([...prints.map(([file])=>file),photo,...artwork].map(async file=>{
     try{
       maps[file]=await loader.loadAsync(new URL(file,import.meta.url).href);
     }catch(error){

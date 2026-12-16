@@ -1,3 +1,4 @@
+import {addCollection} from './collection.js';
 import {addLibrary} from './library.js';
 import {addRadio} from './radio.js';
 import {addDesktopDetails} from './desktop-details.js';
@@ -226,9 +227,10 @@ export function buildRoom(images,seed) {
   addLibrary(details,tools);
   addRadio(details,tools);
   addDesktopDetails(details,tools);
+  const collectibles=addCollection(scene,images,tools);
   bakeLight(scene);
   // Batch static colored details per prop while retaining independent picking and transforms.
-  for(const prop of [laptop,plant,mug,stand,props.body,props.clock,details])batchSolids(prop);
+  for(const prop of [laptop,plant,mug,stand,props.body,props.clock,details,...collectibles])batchSolids(prop);
   const setReflections=applyReflections(scene);
   const setDiffuse=lightSwitch(scene,frame,shade);
   const warm=[backdrop.material.map,desk.material.map];
@@ -244,7 +246,7 @@ export function buildRoom(images,seed) {
     setReflections(on);
   }
   setLight(true);
-  scene.userData.desk={...props,details,shelf,frame,stand,shade,setLight,mug,plant,shadowFrame};
+  scene.userData.desk={...props,collectibles,details,shelf,frame,stand,shade,setLight,mug,plant,shadowFrame};
   scene.updateMatrixWorld(true);
   return scene;
 }

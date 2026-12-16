@@ -103,7 +103,7 @@ export function lightSwitch(scene,frame,shade){
       bakes.push({geometry:m.geometry,color,lampOff});
       return;
     }
-    if(m.parent===scene||m.parent===frame||m.name.startsWith('Print ')||m===shade||
+    if(m.userData.artwork||m.parent===scene||m.parent===frame||m.name.startsWith('Print ')||m===shade||
       m.name==='Tape'||m.name==='Key legends'||m.name==='Palm rest'){
       surfaces.set(m.material,m.material.color.clone());
     }

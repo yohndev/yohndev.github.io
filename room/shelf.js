@@ -39,6 +39,9 @@ export function addShelf(scene,{group,box,face}){
   for(const x of shelf.extraSupports)panel(x,(low-t/2)/2,t,low-t/2);
   panel((left+t+divider-t/2)/2,low,divider-t/2-left-t,t);
   panel((support+t/2+right-t)/2,high,right-t-support-t/2,t);
+  panel((left+t+support-t/2)/2,high,support-t/2-left-t,t);
+  panel((left+t-2.22-t/2)/2,.066,-2.22-t/2-left-t,t);
+  panel(-1.8,(low+high)/2,t,high-low-t);
 
   // A translucent shadow just behind the open bays falls over the posters too.
   const occlusion=paint(1280,448,(c,w,h)=>{

@@ -47,12 +47,12 @@ export function addLibrary(parent,{group,box,mesh,geo,cylinder,rod,face}){
     c.shadowColor='#170c07';c.shadowBlur=8;c.fillStyle='#27150fbd';
     c.fillRect(8,6,w-16,h-12);
   });
-  for(const [x,y,w] of [[-1.033,top,.32],[-.76,top,.147],[-1.01,shelf.low+shelf.board/2,.35]]){
+  for(const [x,y,w] of [[-1.63,top,.32],[-1.347,top,.147],[-1.01,shelf.low+shelf.board/2,.35]]){
     const shade=face(library,x,y+.0006,-.21,w,.186,contact);
     shade.rotation.x=-Math.PI/2;
     Object.assign(shade.material,{transparent:true,depthWrite:false});
   }
-  let x=shelf.support+shelf.board/2+.042;
+  let x=-1.756;
   const thickness=[.046,.04,.031,.05,.042,.038];
   [.253,.276,.227,.262,.249,.223].forEach((length,i)=>{
     const w=thickness[i];
@@ -67,7 +67,7 @@ export function addLibrary(parent,{group,box,mesh,geo,cylinder,rod,face}){
   }
 
   // The orbiter sits on a small angled display stand on the top shelf.
-  const stand=group(library,-.76,top,-.218);
+  const stand=group(library,-1.347,top,-.218);
   cylinder(stand,0,.008,0,.063,.071,.016,'#302627',32);
   rod(stand,[0,.014,0],[0,.10,0],.006,'#c69453');
   const orbiter=group(stand,0,.125,.01);

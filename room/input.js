@@ -49,7 +49,7 @@ export function deskInput(scene,room,camera,controls,focusLaptop,available,move,
       if(!blocked&&Math.hypot(dx,dy)<(e.pointerType==='touch'?9:6))return;
       blocked=true;hoverX=hoverY=0;
       scene.classList.add('panning');
-      panX=clamp(press.panX-dx/scene.clientWidth*1.75,.5);
+      panX=Math.max(-1.86,Math.min(.5,press.panX-dx/scene.clientWidth*2.15));
       panY=clamp(press.panY-dy/scene.clientHeight*.88,.24);
       move(panX,panY);
       return;
