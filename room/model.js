@@ -1,4 +1,4 @@
-import {pageUV,engraving} from './frame.js';
+import {pageUV,engraving,buildRails,mat} from './frame.js';
 import {addProps} from './props.js';
 import * as T from './vendor/three.core.min.js';
 import { RoundedBoxGeometry } from './vendor/RoundedBoxGeometry.js';
@@ -186,16 +186,17 @@ export function buildRoom(images,seed) {
 
   const frame=group(scene,.67,.113,.074);
   frame.rotation.y=-.22;frame.rotation.x=-.115;
-  box(frame,0,0,0,.282,.218,.026,'#935332',.009);
-  face(frame,0,0,.014,.257,.194,null,'#eac699');
+  box(frame,0,0,0,.258,.194,.022,'#58301f',.001);
+  buildRails(frame,{mesh,box,cylinder});
+  face(frame,0,0,.0113,.257,.193,mat());
   const page=new T.PlaneGeometry(.238,.171,32,4);
   const uv=page.attributes.uv;
   for(let i=0;i<uv.count;i++){
     uv.setXY(i,...pageUV(uv.getX(i),1-uv.getY(i)));
   }
-  mesh(frame,page,'#f8e5d5',0,0,.015,images[photo],false);
-  face(frame,0,0,-.0135,.267,.202,engraving()).rotation.y=Math.PI;
-  const glass=face(frame,0,0,.016,.252,.189,paint(128,128,c=>{
+  mesh(frame,page,'#f8e5d5',0,0,.0117,images[photo],false);
+  face(frame,0,0,-.0113,.259,.195,engraving()).rotation.y=Math.PI;
+  const glass=face(frame,0,0,.0121,.252,.189,paint(128,128,c=>{
     const g=c.createLinearGradient(0,0,110,85);
     g.addColorStop(0,'#fff5ce7a');g.addColorStop(.45,'#fff9cf0d');g.addColorStop(1,'#ffb77016');
     c.fillStyle=g;c.fillRect(0,0,128,128);
