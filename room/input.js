@@ -1,6 +1,9 @@
 import {Raycaster,Vector2} from './vendor/three.module.min.js';
 
 const clamp=(v,limit)=>Math.max(-limit,Math.min(limit,v));
+// The opening composition is the left stop. Apply it to both stored drag
+// offsets and mouse parallax so repeated gestures cannot expose the far shelf.
+const limitLeft=x=>Math.max(0,x);
 const desktopUI='button:not(.desk-action),a,input,textarea,select,.window,.taskbar,#startMenu';
 
 // Capture on the original target so an ordinary tap still reaches the native
@@ -38,7 +41,7 @@ export function deskInput(scene,room,camera,controls,focusLaptop,available,move,
     if(e.isPrimary===false||e.button!==0||press)return;
     blocked=false;
     if(!available()||e.target.closest(desktopUI))return;
-    press={id:e.pointerId,target:e.target,x:e.clientX,y:e.clientY,panX:panX+hoverX,panY:panY+hoverY};
+    press={id:e.pointerId,target:e.target,x:e.clientX,y:e.clientY,panX:limitLeft(panX+hoverX),panY:panY+hoverY};
     e.target.setPointerCapture?.(e.pointerId);
   },true);
   scene.addEventListener('pointermove',e=>{
@@ -49,7 +52,7 @@ export function deskInput(scene,room,camera,controls,focusLaptop,available,move,
       if(!blocked&&Math.hypot(dx,dy)<(e.pointerType==='touch'?9:6))return;
       blocked=true;hoverX=hoverY=0;
       scene.classList.add('panning');
-      panX=clamp(press.panX-dx/scene.clientWidth*1.75,.5);
+      panX=limitLeft(Math.min(.5,press.panX-dx/scene.clientWidth*1.75));
       panY=clamp(press.panY-dy/scene.clientHeight*.88,.24);
       move(panX,panY);
       return;
@@ -59,7 +62,7 @@ export function deskInput(scene,room,camera,controls,focusLaptop,available,move,
     e.target.style.cursor=actions.has(root)?'pointer':root===laptop?'zoom-in':'grab';
     if(!reduce.matches){
       hoverX=pointer.x*.056;hoverY=pointer.y*.022;
-      move(panX+hoverX,panY+hoverY);
+      move(limitLeft(panX+hoverX),panY+hoverY);
     }
   });
   for(const type of ['pointerup','pointercancel','lostpointercapture']){
