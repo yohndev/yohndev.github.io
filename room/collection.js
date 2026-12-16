@@ -1,3 +1,4 @@
+import {addFigures} from './figures.js';
 import {PlaneGeometry} from './vendor/three.core.min.js';
 import {shelf} from './layout.js';
 import {paint} from './surfaces.js';
@@ -61,5 +62,6 @@ export function addCollection(scene,images,tools){
     const label=face(p,-w/2-.004,0,0,.98,d*.8,spine);
     label.rotation.order='YXZ';label.rotation.y=-Math.PI/2;label.rotation.z=-Math.PI/2;
   });
+  addFigures({item,top,mid,tools});
   return items;
 }

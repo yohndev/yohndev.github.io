@@ -1,0 +1,109 @@
+import {SphereGeometry,TorusGeometry,CatmullRomCurve3,TubeGeometry,Vector3} from './vendor/three.core.min.js';
+import {paint} from './surfaces.js';
+
+export function addFigures({item,top,mid,tools}){
+  const {box,face,mesh,cylinder,group}=tools;
+  function oval(p,x,y,z,a,b,c,tint){
+    const m=mesh(p,new SphereGeometry(1,20,14),tint,x,y,z);
+    m.scale.set(a,b,c);return m;
+  }
+  function curve(p,points,r,tint){
+    const path=new CatmullRomCurve3(points.map(a=>new Vector3(...a)));
+    return mesh(p,new TubeGeometry(path,12,r,7,false),tint,0,0,0);
+  }
+  function ring(p,x,y,z,r,t,tint){
+    return mesh(p,new TorusGeometry(r,t,8,36),tint,x,y,z);
+  }
+  const p=item('Riddler vinyl figure',-.875,top,-.245,.269,.193,.182,.12);
+  const mask='#617752',coat='#485d3c',black='#20261d',boots='#30392d',trim='#b2bdb1';
+  box(p,0,.246,0,.611,.50,.448,mask,.099).userData.finish='plastic';
+  for(let i=-2;i<=2;i++){
+    const x=i*.103;
+    curve(p,[[x,.498,-.13],[x,.498,.115],[x,.484,.176],[x+.009,.463,.201]],.003,black);
+    for(const y of [.464,.474])curve(p,[[x-.007,y-.005,.21],[x+.006,y+.005,.201]],.0025,coat);
+  }
+  for(const y of [.353,.382])curve(p,[[-.124,y,.224],[0,y+.013,.227],[.117,y,.224]],.006,'#506643');
+  oval(p,0,.152,.226,.045,.048,.044,coat);
+  box(p,0,.064,.224,.185,.078,.019,boots,.009);
+  box(p,0,.064,.235,.172,.067,.005,mask,.002);
+  for(let row=0;row<2;row++)for(let i=0;i<6-row;i++)
+    oval(p,(i-2.5+row*.5)*.026,.079-row*.032,.239,.010,.010,.003,'#10140e');
+  box(p,0,.223,.257,.095,.022,.027,trim,.009);
+  box(p,0,-.133,0,.242,.244,.165,coat,.029);
+  for(const y of [-.126,-.17,-.214])oval(p,0,y,.085,.009,.009,.007,black);
+  const mark=paint(96,128,c=>{
+    c.fillStyle='#eee4c9';c.font='bold 94px serif';c.fillText('?',22,99);
+    for(const [x,y] of [[11,53],[76,73],[44,5],[43,113]]){c.fillRect(x,y,9,2);c.fillRect(x+3,y-3,2,9)}
+  });
+  const decal=face(p,.064,-.151,.085,.059,.079,mark);
+  Object.assign(decal.material,{transparent:true,depthWrite:false});
+  for(const s of [-1,1]){
+    const x=s*.169;
+    oval(p,x,.202,.224,.091,.069,.024,'#f0cbb4');
+    oval(p,x,.204,.247,.052,.054,.016,'#141713').userData.finish='glass';
+    const rim=ring(p,x,.209,.256,.104,.014,trim);rim.scale.set(1.17,.85,1);
+    const lens=oval(p,x,.209,.263,.118,.086,.014,'#cfe5de');
+    lens.material=lens.material.clone();
+    Object.assign(lens.material,{transparent:true,opacity:.26,depthWrite:false});
+    lens.userData.finish='glass';
+    box(p,s*.302,.239,.07,.028,.028,.333,trim,.009);
+    box(p,s*.087,-.208,.085,.057,.056,.01,mask,.004);
+    box(p,s*.087,-.187,.091,.064,.015,.009,coat,.002);
+    box(p,s*.067,-.303,0,.124,.129,.13,boots,.024);
+    cylinder(p,s*.069,-.407,0,.052,.057,.144,black);
+    oval(p,s*.077,-.463,.029,.064,.037,.093,black);
+    for(let j=0;j<4;j++)box(p,s*.069,-.39-j*.014,.054,.052,.005,.006,boots);
+  }
+  for(const [s,y] of [[-1,-.066],[1,-.15]]){
+    curve(p,[[s*.088,-.057,0],[s*.164,-.13,.03],[s*.235,y,.116]],.042,coat);
+    oval(p,s*.235,y,.119,.047,.045,.039,black);
+    for(let j=0;j<3;j++)oval(p,s*.239,y+.026-j*.02,.153,.032,.01,.016,black);
+  }
+  ring(p,-.191,-.068,.139,.036,.011,'#b9bcb6');
+  tools.rod(p,[-.154,-.075,.139],[.289,-.15,.139],.013,'#a3aba1');
+
+  const skin='#edf79b',ink='#31482b';
+  for(const seated of [true,false]){
+    const doll=item(seated?'Smiski with laptop':'Sleepy Smiski',seated?-2.56:-2.368,mid,-.218,
+      seated?.131:.151,.151,.149,seated?-.28:.18);
+    const head=group(doll,0,seated?.281:.3,0);
+    head.rotation.z=seated?0:.22;head.rotation.x=seated?-.21:0;
+    oval(head,0,0,0,.212,.209,.202,skin);
+    for(const s of [-1,1]){
+      if(seated)oval(head,s*.065,-.036,.19,.017,.016,.01,ink);
+      else curve(head,[[s*.069-.019,-.03,.19],[s*.069,-.024,.193],[s*.069+.018,-.03,.19]],.005,ink);
+    }
+    oval(head,0,-.099,.18,.027,.005,.005,ink);
+    oval(head,0,-.072,.19,.012,.021,.017,skin);
+    oval(doll,0,-.13,0,.139,.26,.112,skin);
+    for(const s of [-1,1]){
+      const x=s*.071;
+      if(seated){
+        curve(doll,[[x,-.31,0],[x,-.34,.15],[x,-.44,.241]],.062,skin);
+        oval(doll,x,-.45,.249,.06,.05,.081,skin);
+        curve(doll,[[s*.092,.014,.015],[s*.128,-.135,.081],[x,-.172,.2]],.045,skin);
+        oval(doll,x,-.172,.21,.052,.035,.049,skin);
+      }else{
+        cylinder(doll,x,-.363,0,.073,.063,.222,skin);
+        oval(doll,x,-.462,.019,.063,.038,.078,skin);
+      }
+    }
+    if(seated){
+      box(doll,0,-.218,.216,.361,.018,.233,'#81bc48',.008);
+      const lid=group(doll,0,-.213,.325);lid.rotation.x=.26;
+      box(lid,0,.122,0,.365,.245,.017,'#8ac94e',.007);
+      box(lid,0,.123,-.009,.339,.221,.003,'#304835');
+      oval(lid,0,.122,.01,.034,.034,.003,skin);
+      for(const s of [-1,1])oval(lid,s*.011,.126,.014,.003,.005,.002,ink);
+    }else{
+      const pillow=group(doll,-.027,-.132,.125);pillow.rotation.z=-.21;
+      box(pillow,0,0,0,.218,.276,.084,'#78a42d',.04);
+      for(let j=-2;j<=2;j++)for(const s of [-1,1])oval(pillow,j*.038,s*.134,0,.02,.02,.026,'#496d16');
+      curve(doll,[[-.101,.01,0],[-.17,-.094,.117],[-.103,-.135,.186]],.048,skin);
+      curve(doll,[[.095,.01,0],[.191,.115,.09],[.157,.222,.165]],.046,skin);
+      oval(doll,.148,.221,.172,.058,.062,.045,skin);
+      oval(doll,-.093,-.132,.182,.06,.054,.048,skin);
+    }
+    doll.traverse(m=>{if(m.isMesh&&m.material.color.getHex()===0xedf79b)m.userData.finish='phosphor'});
+  }
+}

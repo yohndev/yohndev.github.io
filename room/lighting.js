@@ -40,6 +40,13 @@ export function bakeLight(scene){
       // The hood shades the upper wall. Soft cutoffs and a broad secondary
       // source on the walnut keep the undersides warm without flattening them.
       const down=.30+.70*smooth(key.y,-.15,.53);
+      if(mesh.userData.finish==='phosphor'){
+        // Pigment retains a pale glow after the desk lamp goes out.
+        const wrap=.68+.24*up+.17*front+.12*sideLight;
+        lit.setXYZ(i,wrap,wrap*.993,wrap*.87);
+        dim.setXYZ(i,wrap*.82,wrap*1.13,wrap*.61);
+        continue;
+      }
       const direct=recess*down*Math.max(0,(n.dot(key)+.105)/1.105)/(.29+2.23*distanceSq);
       const poolDistance=(p.x-lamp.x)**2+(p.z-.20)**2;
       const reflected=(.35+.65*Math.max(0,-n.y))/
