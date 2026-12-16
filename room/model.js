@@ -81,13 +81,19 @@ export function buildRoom(images,seed) {
   const desk=face(scene,0,0,frontZ-depth/2,4.8,depth,walnut());
   const deskUV=desk.geometry.attributes.uv;
   for(let i=0;i<deskUV.count;i++)deskUV.setY(i,1-(1-deskUV.getY(i))*depth/2);
-  // Extend the outer margins beyond the widest supported camera sweep.
+  // Fold back the outer strip of each texture rather than stretching a single
+  // edge pixel across the entire wall when looking down the shelf.
   for(const surface of [desk,backdrop]){
-    const {position,uv}=surface.geometry.attributes;
+    const {width,height}=surface.geometry.parameters;
+    const margin=new T.PlaneGeometry(width,height,3,1);
+    const {position,uv}=margin.attributes;
     for(let i=0;i<position.count;i++){
-      position.setX(i,position.getX(i)*1.65);
-      uv.setX(i,(uv.getX(i)-.5)*1.65+.5);
+      position.setX(i,[-4.25,-2.4,2.4,4.25][i%4]);
+      uv.setX(i,[.22,0,1,.78][i%4]);
+      uv.setY(i,surface.geometry.attributes.uv.getY(i<4?0:2));
     }
+    surface.geometry.dispose();
+    surface.geometry=margin;
   }
   box(scene,0,-.017,frontZ-.018,8,.033,.043,'#a35d35',.003);
   const lip=paint(3072,64,(c,w,h)=>{
@@ -227,10 +233,10 @@ export function buildRoom(images,seed) {
   addLibrary(details,tools);
   addRadio(details,tools);
   addDesktopDetails(details,tools);
-  const collectibles=addCollection(scene,images,tools);
+  addCollection(details,images,tools);
   bakeLight(scene);
   // Batch static colored details per prop while retaining independent picking and transforms.
-  for(const prop of [laptop,plant,mug,stand,props.body,props.clock,details,...collectibles])batchSolids(prop);
+  for(const prop of [laptop,plant,mug,stand,props.body,props.clock,details])batchSolids(prop);
   const setReflections=applyReflections(scene);
   const setDiffuse=lightSwitch(scene,frame,shade);
   const warm=[backdrop.material.map,desk.material.map];
@@ -246,7 +252,7 @@ export function buildRoom(images,seed) {
     setReflections(on);
   }
   setLight(true);
-  scene.userData.desk={...props,collectibles,details,shelf,frame,stand,shade,setLight,mug,plant,shadowFrame};
+  scene.userData.desk={...props,details,shelf,frame,stand,shade,setLight,mug,plant,shadowFrame};
   scene.updateMatrixWorld(true);
   return scene;
 }

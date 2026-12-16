@@ -15,7 +15,7 @@ export function addFigures({item,top,mid,tools}){
     return mesh(p,new TorusGeometry(r,t,8,36),tint,x,y,z);
   }
   const p=item('Riddler vinyl figure',-.875,top,-.245,.269,.193,.182,.12);
-  const mask='#617752',coat='#485d3c',black='#20261d',boots='#30392d',trim='#b2bdb1';
+  const mask='#7c986b',coat='#617950',black='#252d21',boots='#43503d',trim='#b2bdb1';
   box(p,0,.246,0,.611,.50,.448,mask,.099).userData.finish='plastic';
   for(let i=-2;i<=2;i++){
     const x=i*.103;
@@ -64,9 +64,9 @@ export function addFigures({item,top,mid,tools}){
 
   const skin='#edf79b',ink='#31482b';
   for(const seated of [true,false]){
-    const doll=item(seated?'Smiski with laptop':'Sleepy Smiski',seated?-2.56:-2.368,mid,-.218,
-      seated?.131:.151,.151,.149,seated?-.28:.18);
-    const head=group(doll,0,seated?.281:.3,0);
+    const doll=item(seated?'Smiski with laptop':'Sleepy Smiski',seated?-2.219:-2.149,mid,seated?-.189:-.193,
+      seated ? .126 : .133,.095,.122,seated ? -.32:-.42);
+    const head=group(doll,0,seated ? .281:.3,0);
     head.rotation.z=seated?0:.22;head.rotation.x=seated?-.21:0;
     oval(head,0,0,0,.212,.209,.202,skin);
     for(const s of [-1,1]){

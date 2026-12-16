@@ -42,7 +42,7 @@ export function bakeLight(scene){
       const down=.30+.70*smooth(key.y,-.15,.53);
       if(mesh.userData.finish==='phosphor'){
         // Pigment retains a pale glow after the desk lamp goes out.
-        const wrap=.68+.24*up+.17*front+.12*sideLight;
+        const wrap=.52+.32*up+.19*front+.15*sideLight;
         lit.setXYZ(i,wrap,wrap*.993,wrap*.87);
         dim.setXYZ(i,wrap*.82,wrap*1.13,wrap*.61);
         continue;
@@ -63,7 +63,7 @@ export function bakeLight(scene){
 export function batchSolids(prop){
   const groups=new Map(), inverse=prop.matrixWorld.clone().invert();
   prop.traverse(mesh=>{
-    if(!mesh.isMesh||mesh.material.map||!mesh.material.vertexColors)return;
+    if(!mesh.isMesh||mesh.material.transparent||mesh.material.map||!mesh.material.vertexColors)return;
     const finish=mesh.userData.finish||'matte';
     if(!groups.has(finish))groups.set(finish,[]);
     groups.get(finish).push(mesh);

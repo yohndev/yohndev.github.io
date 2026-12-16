@@ -1,0 +1,103 @@
+import {shelf} from './layout.js';
+
+export function addHardware({item,print,tools}){
+  const {box,rod,cylinder}=tools;
+  const metal='#c5c9c6',ink='#202329',gold='#d9b65a';
+  const floor=.066+shelf.board/2;
+  for(const uno of [true,false]){
+    const x=uno?-2.579:-2.365,h=uno ? .138 : .15,w=uno?1.31:.56;
+    const yaw=uno?-.131:.218;
+    const p=item(uno?'Arduino Uno':'ESP32-WROOM-32UE',x,floor,uno?-.234:-.222,h,
+      h*w*1.39,.193,yaw);
+    // The Uno rests on the board, the ESP on its two rows of pins.
+    p.position.y=floor+h*(uno ? .0175 : .125);
+    p.rotation.set(-Math.PI/2,yaw,0,'YXZ');
+    box(p,0,0,0,w,1,.035,uno?'#084e87':'#1d2426',.014);
+    const art=uno?[[.07,.448],[.591,.119],[.95,.464],[.437,.834]]:
+      [[.27,.083],[.73,.083],[.73,.896],[.27,.896]];
+    print(p,uno?3:4,w,.992,.0185,art);
+    const pin=(x,y,r,tint,z)=>{
+      const m=cylinder(p,x,y,z,r,r,.007,tint,8);
+      m.rotation.x=Math.PI/2;
+    };
+    if(uno){
+      for(const s of [-1,1]){
+        const count=s<0?14:18;
+        for(let j=0;j<count;j++){
+          const x=.567-j*.052-(j>=8?.024:0);
+          box(p,x,s*.439,.08,.051,.059,.123,ink);
+          pin(x,s*.439,.016,gold,.143);
+          pin(x,s*.439,.012,'#070809',.148);
+        }
+      }
+      box(p,-.625,.229,.124,.31,.225,.218,metal,.014);
+      box(p,-.782,.229,.125,.008,.169,.149,ink);
+      box(p,-.79,.229,.113,.01,.11,.054,'#ebeee8');
+      box(p,-.603,-.301,.088,.256,.174,.137,ink,.012);
+      rod(p,[-.761,-.301,.125],[-.513,-.301,.125],.083,ink,16);
+      rod(p,[-.763,-.301,.125],[-.767,-.301,.125],.055,'#090909',16);
+      for(const x of [-.337,-.215]){
+        rod(p,[x,-.28,.018],[x,-.28,.13],.053,ink,16);
+        pin(x,-.28,.051,metal,.13);
+      }
+      box(p,.196,-.174,.045,.519,.136,.051,ink,.008);
+      for(let j=0;j<14;j++)for(const s of [-1,1])
+        box(p,-.044+j*.037,-.174+s*.079,.035,.014,.034,.026,metal);
+      for(let j=0;j<3;j++)for(const x of [.49,.546])
+        box(p,x,.094+j*.051,.082,.017,.017,.123,gold);
+    }else{
+      for(let j=0;j<19;j++)for(const s of [-1,1]){
+        const x=s*.25,y=.48-j*.053;
+        pin(x,y,.018,metal,.021);pin(x,y,.01,'#111619',.026);
+        box(p,x,y,-.065,.016,.016,.12,gold);
+      }
+      // Raise the shield while keeping the original silkscreen and product text.
+      box(p,-.008,.292,.034,.313,.374,.034,metal,.005);
+      const shield=print(p,4,.313,.374,.052,[[.373,.09],[.619,.09],[.619,.394],[.373,.394]]);
+      shield.position.set(-.002,.303,.052);
+      box(p,0,-.452,.049,.141,.132,.064,metal,.008);
+      box(p,0,-.52,.051,.115,.01,.039,ink);
+      for(const s of [-1,1]){
+        box(p,s*.162,-.429,.034,.071,.087,.031,metal);
+        pin(s*.162,-.429,.026,ink,.051);
+      }
+    }
+  }
+}
+
+export function addBadge({scene,item,print,tools}){
+  const {box,rod,face}=tools;
+  const x=shelf.right-.022,z=shelf.front+.038;
+  rod(scene,[x,.639,shelf.front],[x,.639,z],.006,'#a57638');
+  rod(scene,[x,.639,z],[x,.639,z+.006],.01,'#d7ac67');
+  const p=item('Poland–Philippines IT Business Summit · Hackathon badge',x,.296,z,.342,0,0);
+  p.rotation.z=-.034;
+  for(const side of [-1,1]){
+    const strap=box(p,side*.023,.324,0,.031,.355,.006,side<0?'#eab725':'#ffd542',.002);
+    strap.rotation.z=-side*.068;
+    const stitch=box(p,side*.035,.324,.0033,.002,.354,.001,'#b67e17');
+    stitch.rotation.z=strap.rotation.z;
+  }
+  const sleeve=box(p,0,-.149,0,.492,.701,.016,'#abc6ee',.007);
+  sleeve.material=sleeve.material.clone();
+  Object.assign(sleeve.material,{transparent:true,opacity:.3,depthWrite:false});
+  sleeve.userData.finish='glass';
+  box(p,0,-.189,.009,.462,.594,.006,'#142e60');
+  const card=print(p,5,.461,.59,.013,[[.033,.275],[.785,.181],[.97,.967],[.087,.991]]);
+  card.position.y=-.19;
+  for(const s of [-1,1]){
+    box(p,s*.24,-.15,.011,.005,.68,.005,'#889bb9');
+    rod(p,[s*.162,.16,.006],[s*.162,.16,.012],.016,'#c3cee0',16);
+    rod(p,[s*.162,.16,.012],[s*.162,.16,.014],.011,'#383633',16);
+  }
+  box(p,0,.116,.014,.48,.009,.007,'#7087ac');
+  box(p,0,.175,.016,.071,.083,.028,'#718fd4',.01).rotation.z=.24;
+  const gloss=box(p,0,-.19,.016,.46,.59,.002,'#c4dfff');
+  gloss.material=gloss.material.clone();
+  Object.assign(gloss.material,{transparent:true,opacity:.06,depthWrite:false});
+  gloss.userData.finish='glass';
+  const shade=face(scene,x-.012,.402,shelf.front+.001,.131,.225,null,'#351c10');
+  shade.material=shade.material.clone();
+  Object.assign(shade.material,{transparent:true,opacity:.17,depthWrite:false});
+  shade.scale.x=.20;
+}

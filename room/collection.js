@@ -1,3 +1,4 @@
+import {addHardware,addBadge} from './hardware.js';
 import {addFigures} from './figures.js';
 import {PlaneGeometry} from './vendor/three.core.min.js';
 import {shelf} from './layout.js';
@@ -5,10 +6,9 @@ import {paint} from './surfaces.js';
 
 export const artwork=['cats','batman','nightwing','uno','esp32','summit'].map(id=>'./art/'+id+'.png');
 
-// Each local model is one unit tall and pivots at its center when lifted.
+// Models use local dimensions before being placed on the shelf.
 export function addCollection(scene,images,tools){
   const {group,mesh,box,face}=tools;
-  const items=[];
   const top=shelf.high+shelf.board/2,mid=shelf.low+shelf.board/2;
   const shadow=paint(128,96,c=>{
     c.translate(64,48);c.scale(64,48);
@@ -23,9 +23,7 @@ export function addCollection(scene,images,tools){
       const shade=face(scene,x,y+.0004,z,width,depth,shadow);
       shade.rotation.x=-Math.PI/2;shade.rotation.z=yaw;
       Object.assign(shade.material,{transparent:true,depthWrite:false});
-      prop.userData.contact=shade;
     }
-    items.push(prop);
     return prop;
   }
   // Sample a photographed rectangular surface by its four image-space corners.
@@ -43,12 +41,18 @@ export function addCollection(scene,images,tools){
     return sheet;
   }
   const books=[
-    ['If Cats Disappeared from the World',-2.61,.252,.650,.087,'#f2dda0',.15],
-    ['Absolute Batman — The Zoo',-2.39,.291,.665,.106,'#26272b',-.06],
-    ['Nightwing — Leaping Into the Light',-2.156,.268,.647,.086,'#172c4e',-.17]
+    ['If Cats Disappeared from the World',-2.333,.249,.650,.104,'#f2dda0',.127],
+    ['Absolute Batman — The Zoo',-2.355,.305,.665,.113,'#26272b',-.039],
+    ['Nightwing — Leaping Into the Light',-2.366,.273,.647,.094,'#172c4e',-.095]
   ];
-  books.forEach(([title,x,h,w,d,tint,angle],i)=>{
-    const p=item(title,x,top,-.205,h,w*h*1.35,.101,angle);
+  let level=top;
+  // Largest book on the bottom. The spine points out and the cover faces up.
+  for(const i of [1,2,0]){
+    const [title,x,h,w,d,tint,angle]=books[i];
+    const p=item(title,x,level,[-.242,-.246,-.238][i],h,.353,.229,angle);
+    p.position.y=level+h*d/2;
+    p.rotation.set(-Math.PI/2,Math.PI/2+angle,0,'YXZ');
+    level+=h*(d+.001);
     box(p,0,0,0,w-.024,.98,d-.014,'#eadbb8',.004);
     for(const side of [-1,1])box(p,0,0,side*(d-.008)/2,w,1,.008,tint,.003);
     box(p,-w/2+.009,0,0,.025,1,d,tint,.01);
@@ -61,7 +65,8 @@ export function addCollection(scene,images,tools){
     });
     const label=face(p,-w/2-.004,0,0,.98,d*.8,spine);
     label.rotation.order='YXZ';label.rotation.y=-Math.PI/2;label.rotation.z=-Math.PI/2;
-  });
+  }
   addFigures({item,top,mid,tools});
-  return items;
+  addHardware({item,print,tools});
+  addBadge({scene,item,print,tools});
 }
