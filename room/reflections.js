@@ -1,4 +1,5 @@
-import {Vector4} from './vendor/three.core.min.js';
+import {bulbPosition} from './layout.js';
+import {Vector3,Vector4} from './vendor/three.core.min.js';
 
 // Exponent, key strength, broad reflection, and glass sheen. These are in
 // linear light and intentionally small, except on polished highlights.
@@ -22,7 +23,7 @@ const gloss=`
   vec3 nDesk = normalize(deskNormal);
   vec3 eyeDesk = normalize(cameraPosition - deskPoint);
   if (dot(nDesk,eyeDesk)<0.0) nDesk=-nDesk;
-  vec3 lampDelta = vec3(.717,.444,-.064) - deskPoint;
+  vec3 lampDelta = deskBulb - deskPoint;
   vec3 lampDir = normalize(lampDelta);
   vec3 mirrorDir = reflect(-eyeDesk,nDesk);
   float attenuation = deskLamp/(.68 + .86*dot(lampDelta,lampDelta));
@@ -46,7 +47,7 @@ const gloss=`
 // Augment the diffuse bake without introducing per-frame material updates.
 // The shader runs with the current camera in both scene and inspection views.
 export function applyReflections(scene){
-  const lamp={value:1};
+  const lamp={value:1},bulb={value:new Vector3(...bulbPosition)};
   const variants=new Map();
   scene.traverse(object=>{
     const finish=object.userData.finish;
@@ -61,13 +62,14 @@ export function applyReflections(scene){
       material.customProgramCacheKey=()=>'desk-reflections-v1';
       material.onBeforeCompile=shader=>{
         shader.uniforms.deskLamp=lamp;
+        shader.uniforms.deskBulb=bulb;
         shader.uniforms.deskFinish={value:profile};
         shader.vertexShader=varyings+shader.vertexShader.replace('#include <project_vertex>',`
           #include <project_vertex>
           deskPoint=(modelMatrix*vec4(transformed,1.0)).xyz;
           deskNormal=inverseTransformDirection(normalMatrix*normal,viewMatrix);
         `);
-        shader.fragmentShader=varyings+'uniform float deskLamp; uniform vec4 deskFinish;\n'+
+        shader.fragmentShader=varyings+'uniform vec3 deskBulb; uniform float deskLamp; uniform vec4 deskFinish;\n'+
           shader.fragmentShader.replace('#include <opaque_fragment>',gloss+'\n#include <opaque_fragment>');
       };
       group.set(finish,material);

@@ -1,3 +1,4 @@
+import {frame} from './layout.js';
 import {paint,randomStream} from './surfaces.js';
 
 // One print over the keytops keeps the legends in register at any camera angle.
@@ -65,7 +66,7 @@ export function frameShadow(scene,{face}){
       c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore();
     }
   });
-  const s=face(scene,.657,.001,.105,.435,.18,tex);
+  const s=face(scene,frame.x-.013*frame.scale,.001,frame.z+.031*frame.scale,.435*frame.scale,.18*frame.scale,tex);
   s.rotation.order='YXZ';s.rotation.y=-.22;s.rotation.x=-Math.PI/2;
   Object.assign(s.material,{transparent:true,depthWrite:false});
   return s;

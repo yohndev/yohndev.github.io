@@ -1,3 +1,4 @@
+import {plant as pot,mug as cup} from './layout.js';
 import * as T from './vendor/three.core.min.js';
 import {paint, randomStream, label, speckle} from './surfaces.js';
 
@@ -95,8 +96,10 @@ function foliage(plant,{mesh,rod,geo}){
 
 export function addBotanics(scene,tools){
   const {group,mesh,cylinder}=tools;
-  const plant=group(scene,-.87,0,-.10);
-  const mug=group(scene,-.62,0,.14);
+  const plant=group(scene,pot.x,0,pot.z);
+  plant.scale.setScalar(pot.scale);
+  const mug=group(scene,cup.x,0,cup.z);
+  mug.scale.setScalar(cup.scale);
   const vessel=(parent,profile,map,n)=>{
     const path=profile.map(([r,y])=>new T.Vector2(r,y));
     mesh(parent,new T.LatheGeometry(path,n,-Math.PI),'#ffffff',0,0,0,map).userData.finish=parent===plant?'clay':'ceramic';
@@ -110,6 +113,16 @@ export function addBotanics(scene,tools){
     pebble.scale.y=.7;
   }
   foliage(plant,tools);
+  // Keep the pot grounded as the frame widens. Its shadow travels with it.
+  const shadow=tools.face(plant,0,.001,0,.55,.46,paint(256,192,(c,w,h)=>{
+    c.translate(w/2,h/2);c.scale(w/2,h/2);
+    const g=c.createRadialGradient(0,0,0,0,0,1);
+    g.addColorStop(0,'#130906ff');g.addColorStop(.4,'#170b07ee');
+    g.addColorStop(.64,'#21110c81');g.addColorStop(1,'#27181400');
+    c.fillStyle=g;c.fillRect(-1,-1,2,2);
+  }));
+  shadow.rotation.x=-Math.PI/2;
+  Object.assign(shadow.material,{transparent:true,depthWrite:false});
 
   cylinder(mug,0,.008,0,.101,.101,.016,'#a67851',32,speckle());
   vessel(mug,[[.054,.016],[.064,.017],[.065,.021],[.072,.025],[.076,.033],[.077,.044],[.079,.181],[.08,.193],[.079,.197],[.077,.199],[.074,.198],[.072,.195],[.071,.176]],glaze(false),36);

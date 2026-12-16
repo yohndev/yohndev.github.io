@@ -1,3 +1,4 @@
+import {clock as alarm,robot as bot} from './layout.js';
 import {CircleGeometry,Group} from './vendor/three.core.min.js';
 import {paint} from './surfaces.js';
 
@@ -36,10 +37,10 @@ function clockFace(c,time,armed){
 }
 
 export function addProps(scene,{group,box,mesh,cylinder,face}){
-  const clock=group(scene,.639,0,.558);
+  const clock=group(scene,alarm.x,0,alarm.z);
   clock.name='Alarm clock';
   clock.rotation.y=-.32;
-  clock.scale.setScalar(.88);
+  clock.scale.setScalar(alarm.scale);
   for(const x of [-.078,.078])box(clock,x,.007,0,.036,.014,.057,'#281b1b',.005);
   box(clock,0,.058,0,.224,.098,.085,'#a74728',.014).userData.finish='plastic';
   box(clock,0,.058,.041,.207,.084,.013,'#351e18',.006).userData.finish='metal';
@@ -63,7 +64,8 @@ export function addProps(scene,{group,box,mesh,cylinder,face}){
   }
   updateClock(new Date());
 
-  const robot=group(scene,-.702,0,.43);
+  const robot=group(scene,bot.x,0,bot.z);
+  robot.scale.setScalar(bot.scale);
   robot.name='Tiny robot';
   robot.rotation.y=.32;
   for(const x of [-.039,.039]){

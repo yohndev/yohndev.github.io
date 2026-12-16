@@ -1,8 +1,10 @@
+import {lamp} from './layout.js';
 import {BackSide,FrontSide,AdditiveBlending,TorusGeometry,CylinderGeometry,TubeGeometry,CatmullRomCurve3,Vector3} from './vendor/three.core.min.js';
 import {paint,randomStream} from './surfaces.js';
 
 export function addLamp(scene,{group,box,cylinder,rod,mesh,face}){
-  const stand=group(scene,0,0,0);
+  const stand=group(scene,lamp.x-.918*lamp.scale,0,lamp.z+.088*lamp.scale);
+  stand.scale.setScalar(lamp.scale);
   const bronze='#ae623f',brass='#dfb272';
   cylinder(stand,.918,.009,-.088,.128,.126,.018,'#3a2521',40);
   cylinder(stand,.918,.023,-.088,.121,.128,.019,bronze,40);

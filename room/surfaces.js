@@ -1,3 +1,4 @@
+import {mug,robot,clock,lamp,bulbPosition,shelf} from './layout.js';
 import { CanvasTexture, SRGBColorSpace } from './vendor/three.core.min.js';
 
 export function randomStream(seed) {
@@ -61,9 +62,11 @@ export function wall(lit=true) {
     pool(c,612,886,239,265,'#211b2199');
     if(lit){
       // Amber spill and a smaller diffuse highlight below the shade.
+      c.save();c.translate((bulbPosition[0]-.721)*2048/4.8,(.438-bulbPosition[1])*1024/2.4);
       pool(c,1319,829,559,424,'#f0ac69b6');
       pool(c,1390,900,325,263,'#ffbe74c9');
       pool(c,1388,911,173,140,'#ffe2a59c');
+      c.restore();
     }
     pool(c,975,935,360,252,'#281814ad');
     const seam=c.createLinearGradient(0,940,0,h);
@@ -112,6 +115,7 @@ export function walnut(lit=true) {
     pool(c,-.76,.07,.73,.81,'#321c14a0');
     pool(c,-.52,.35,.47,.64,'#66abaa48');
     if(lit){
+      c.save();c.translate(bulbPosition[0]-.721,bulbPosition[2]+.067);
       pool(c,.72,.05,.85,.83,'#ea8843c4');
       pool(c,.735,.165,.465,.635,'#ffc57dd6');
       pool(c,.724,.28,.216,.57,'#ffe9b4a3',.09);
@@ -119,6 +123,7 @@ export function walnut(lit=true) {
       // Light grazes the varnish beside the clock and spreads toward the front.
       pool(c,.778,.525,.086,.48,'#ffdd9971',-.06);
       pool(c,.744,.8,.39,.36,'#ed935235');
+      c.restore();
     }
     // Short directional shadow behind the hinge, then a much softer wedge
     // farther from the feet. The cool screen still reaches the near-left edge.
@@ -126,10 +131,10 @@ export function walnut(lit=true) {
     if(lit){
       pool(c,-.37,.125,.63,.25,'#27131974',-.17);
       pool(c,-.503,.391,.178,.42,'#2515107e',.18);
-      pool(c,.642,.672,.117,.177,'#471d1270',.28);
+      pool(c,clock.x,clock.z+.14,.146,.22,'#471d1270',.28);
     }
-    pool(c,-.697,.542,.056,.14,'#54d2f324',.12);
-    pool(c,.616,.686,.126,.126,'#ff70342b',.24);
+    pool(c,robot.x,robot.z+.13,.067,.168,'#54d2f324',.12);
+    pool(c,clock.x-.03,clock.z+.16,.158,.158,'#ff70342b',.24);
     c.restore();
     c.save();
     c.globalCompositeOperation='soft-light';c.globalAlpha=.64;
@@ -149,17 +154,23 @@ export function walnut(lit=true) {
 
     c.save();c.translate(w/2,269);c.scale(640,640);
     // Soft angled penumbrae and a much tighter contact at each footprint.
-    for(const [x,z,rx,rz,turn] of [[-.87,-.10,.134,.123,0],[-.62,.14,.109,.108,0],
-      [.918,-.088,.131,.128,0],[-.702,.43,.078,.062,-.32],[.639,.558,.126,.061,.32]]){
-      const a=Math.atan2(z+.086,x-.74);
+    const rackZ=(shelf.front+shelf.back)/2;
+    pool(c,(shelf.left+shelf.right)/2,rackZ,(shelf.right-shelf.left)*.61,.20,'#21120dca');
+    for(const x of [shelf.left+shelf.board/2,shelf.right-shelf.board/2,shelf.divider,...shelf.extraSupports]){
+      pool(c,x,rackZ,.043,.176,'#190e09e8');
+    }
+    for(const [{x,z,scale},width,depth,turn] of [[mug,.109,.108,0],
+      [lamp,.131,.128,0],[robot,.078,.062,-.32],[clock,.143,.069,.32]]){
+      const rx=width*scale,rz=depth*scale;
+      const a=Math.atan2(z-bulbPosition[2],x-bulbPosition[0]);
       if(lit)pool(c,x+.076*Math.cos(a),z+.076*Math.sin(a),rx*1.93,rz*1.40,'#25130fbb',a);
       pool(c,x,z,rx*1.66,rz*1.65,'#1d0e0cc5',turn);
       pool(c,x,z,rx*1.27,rz*1.28,'#100708ed',turn);
       pool(c,x,z,rx*1.04,rz*1.04,'#12090a',turn);
     }
     for(const sign of [-1,1]){
-      pool(c,-.702+sign*.037,.43-sign*.012,.023,.03,'#100606');
-      pool(c,.639+sign*.065,.558+sign*.021,.029,.04,'#100606');
+      pool(c,robot.x+sign*.037*robot.scale,robot.z-sign*.012*robot.scale,.028,.036,'#100606');
+      pool(c,clock.x+sign*.074*clock.scale,clock.z+sign*.024*clock.scale,.036,.05,'#100606');
     }
     c.fillStyle='#1d0f0c';c.shadowColor='#210e0bce';c.shadowBlur=28;
     c.shadowOffsetX=lit?-10:0;c.shadowOffsetY=lit?5:2;

@@ -1,7 +1,8 @@
+import {bulbPosition,shelf} from './layout.js';
 import {BufferGeometry,Color,DoubleSide,Float32BufferAttribute,Matrix3,MathUtils,Mesh,MeshBasicMaterial,Vector3} from './vendor/three.core.min.js';
 
 const smooth=MathUtils.smoothstep;
-const lamp=new Vector3(.721,.438,-.067);
+const lamp=new Vector3(...bulbPosition);
 const windowFill=new Vector3(-.68,.64,.36).normalize();
 
 // Two diffuse bakes let the warm key switch off without dimming the monitor,
@@ -24,7 +25,9 @@ export function bakeLight(scene){
       const up=Math.max(n.y,0),front=Math.max(n.z,0);
       const sideLight=Math.max(0,n.dot(windowFill));
       const contact=.51+.49*smooth(p.y,-.012,.085);
-      const visibility=contact*(.79+.21*smooth(p.z,-.17,.24));
+      const recess=mesh.parent.userData.shelf
+        ? .52+.48*smooth(p.z,shelf.back,shelf.front):1;
+      const visibility=contact*(.79+.21*smooth(p.z,-.17,.24))*recess;
       const ambient=visibility*(.119+.355*sideLight+.148*front+.104*up);
       // The teal panel illuminates the keys and the inward faces of nearby props.
       const screen=Math.max(0,1-Math.abs(p.z)*2.6)*Math.max(0,1-Math.abs(p.x)*1.42)*
@@ -37,8 +40,8 @@ export function bakeLight(scene){
       // The hood shades the upper wall. Soft cutoffs and a broad secondary
       // source on the walnut keep the undersides warm without flattening them.
       const down=.30+.70*smooth(key.y,-.15,.53);
-      const direct=down*Math.max(0,(n.dot(key)+.105)/1.105)/(.29+2.23*distanceSq);
-      const poolDistance=(p.x-.72)**2+(p.z-.20)**2;
+      const direct=recess*down*Math.max(0,(n.dot(key)+.105)/1.105)/(.29+2.23*distanceSq);
+      const poolDistance=(p.x-lamp.x)**2+(p.z-.20)**2;
       const reflected=(.35+.65*Math.max(0,-n.y))/
         (1+2.45*poolDistance+7.1*p.y*p.y);
       const spill=visibility*(.145+.084*front+.16*sideLight+.09*up+.44*reflected);

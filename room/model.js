@@ -1,3 +1,5 @@
+import {addShelf} from './shelf.js';
+import {frame as picture} from './layout.js';
 import {applyReflections} from './reflections.js';
 import {bakeLight,batchSolids,lightSwitch} from './lighting.js';
 import {addBotanics} from './botanics.js';
@@ -189,9 +191,11 @@ export function buildRoom(images,seed) {
       m.userData.finish='metal';
     }else if(m.material.vertexColors)m.userData.finish='plastic';
   });
+  const shelf=addShelf(scene,{group,box,face});
   const {plant,mug}=addBotanics(scene,{group,mesh,box,face,cylinder,rod,geo});
   const shadowFrame=frameShadow(scene,{face});
-  const frame=group(scene,.67,.113,.074);
+  const frame=group(scene,picture.x,.113*picture.scale,picture.z);
+  frame.scale.setScalar(picture.scale);
   frame.rotation.y=-.22;frame.rotation.x=-.115;
   box(frame,0,0,0,.258,.194,.022,'#58301f',.001);
   buildRails(frame,{mesh,box,cylinder});
@@ -210,7 +214,7 @@ export function buildRoom(images,seed) {
   }));
   glass.material.transparent=true;
   glass.userData.finish='glass';
-  face(frame,.065,-.071,.021,.093,.096,label('note')).rotation.z=.085;
+  face(frame,.102,-.026,.021,.093,.096,label('note')).rotation.z=.085;
 
   const {stand,shade,glow,bulb,inside}=addLamp(scene,{group,box,cylinder,rod,mesh,face});
   bakeLight(scene);
@@ -231,7 +235,7 @@ export function buildRoom(images,seed) {
     setReflections(on);
   }
   setLight(true);
-  scene.userData.desk={...props,frame,stand,shade,setLight,mug,plant,shadowFrame};
+  scene.userData.desk={...props,shelf,frame,stand,shade,setLight,mug,plant,shadowFrame};
   scene.updateMatrixWorld(true);
   return scene;
 }
