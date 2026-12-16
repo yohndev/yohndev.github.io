@@ -1,10 +1,10 @@
 import {addHardware,addBadge} from './hardware.js';
-import {addFigures,figureArt} from './figures.js';
+import {addFigures} from './figures.js';
 import {PlaneGeometry} from './vendor/three.core.min.js';
 import {shelf} from './layout.js';
 import {paint,randomStream} from './surfaces.js';
 
-export const artwork=['cats','batman','nightwing','uno','esp32','summit'].map(id=>'./art/'+id+'.png').concat(figureArt);
+export const artwork=['cats','batman','nightwing','uno','esp32','summit'].map(id=>'./art/'+id+'.png');
 
 // Models use local dimensions before being placed on the shelf.
 export function addCollection(scene,images,tools){
@@ -87,7 +87,7 @@ export function addCollection(scene,images,tools){
     label.userData.artwork=true;label.userData.finish='paper';
     label.rotation.order='YXZ';label.rotation.y=-Math.PI/2;label.rotation.z=-Math.PI/2;
   }
-  addFigures({item,top,bookTop:level,tools,images});
+  addFigures({item,top,bookTop:level,tools});
   addHardware({item,print,tools});
   addBadge({scene,item,print,tools});
 }

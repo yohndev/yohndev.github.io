@@ -40,9 +40,9 @@ export function bakeLight(scene){
         const keySide=Math.max(0,n.dot(key));
         const light=(.30+.32*up+.21*front+.31*sideLight+.55*keySide)*occlusion;
         if(phosphor){
-          const resin=.25+.64*light;
-          lit.setXYZ(i,resin*1.02,resin,resin*.89);
-          dim.setXYZ(i,resin*.79,resin*1.14,resin*.57);
+          const resin=.125+.655*light;
+          lit.setXYZ(i,resin*1.03,resin,resin*(.89+.34*up));
+          dim.setXYZ(i,resin*.76,resin*1.09,resin*.61);
         }else{
           lit.setXYZ(i,light*1.17,light*1.02,light*.87);
           dim.setXYZ(i,light*.34,light*.43,light*.54);
