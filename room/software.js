@@ -1,8 +1,8 @@
 import {AdditiveBlending,BackSide,FrontSide,Matrix4} from './vendor/three.core.min.js';
 
 // Canvas fallback for machines without a working WebGL context. Keep the
-// same geometry, baked lighting, camera and hit tests. Only the GPU effects
-// are omitted. Cap moving frames, then resolve at higher detail when idle.
+// same geometry, baked lighting, camera and hit tests. Cap moving frames,
+// then resolve at higher detail when idle.
 const textures=new WeakMap();
 function pixels(map){
   const prev=textures.get(map);
@@ -27,6 +27,27 @@ export function softwareRenderer(canvas){
   const ctx=canvas.getContext('2d');
   const projection=new Matrix4(),matrix=new Matrix4();
   let width,height,depth,image,vertices=new Float32Array(0);
+  // Use small, filtered highlights for the fallback. The separate held photo
+  // and the HTML desktop never pass through this composite.
+  const highlights=document.createElement('canvas'),halo=document.createElement('canvas');
+  function bloom(){
+    const w=Math.ceil(width/5),h=Math.ceil(height/5);
+    if(highlights.width!==w||highlights.height!==h){
+      highlights.width=halo.width=w;highlights.height=halo.height=h;
+    }
+    const mask=highlights.getContext('2d'),blur=halo.getContext('2d');
+    if(!('filter' in blur))return;
+    mask.filter='brightness(72%) contrast(295%)';
+    mask.drawImage(canvas,0,0,w,h);
+    blur.filter='blur(3px)';
+    blur.clearRect(0,0,w,h);
+    blur.drawImage(highlights,0,0);
+    ctx.save();
+    ctx.globalCompositeOperation='screen';
+    ctx.globalAlpha=.25;
+    ctx.drawImage(halo,0,0,width,height);
+    ctx.restore();
+  }
   function draw(mesh){
     const {material:m,geometry:g}=mesh;
     const {position,uv,color}=g.attributes;
@@ -101,5 +122,6 @@ export function softwareRenderer(canvas){
     });
     for(const o of overlay)draw(o);
     ctx.putImageData(image,0,0);
+    if(scene.background)bloom();
   };
 }

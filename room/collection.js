@@ -2,7 +2,7 @@ import {addHardware,addBadge} from './hardware.js';
 import {addFigures} from './figures.js';
 import {PlaneGeometry} from './vendor/three.core.min.js';
 import {shelf} from './layout.js';
-import {paint} from './surfaces.js';
+import {paint,randomStream} from './surfaces.js';
 
 export const artwork=['cats','batman','nightwing','uno','esp32','summit'].map(id=>'./art/'+id+'.png');
 
@@ -40,6 +40,18 @@ export function addCollection(scene,images,tools){
     sheet.userData.artwork=true;
     return sheet;
   }
+  const pages=paint(512,96,(c,w,h)=>{
+    const rng=randomStream(400);
+    c.fillStyle='#dec59a';c.fillRect(0,0,w,h);
+    for(let y=0;y<h;y++){
+      c.fillStyle=rng()<.44?'#94673957':'#fff4da77';
+      c.fillRect(0,y,w*rng()+w*.35,1);
+    }
+    const edge=c.createLinearGradient(0,0,0,h);
+    edge.addColorStop(0,'#362113a3');edge.addColorStop(.22,'#36211300');
+    edge.addColorStop(.87,'#36211300');edge.addColorStop(1,'#36211380');
+    c.fillStyle=edge;c.fillRect(0,0,w,h);
+  });
   const books=[
     ['If Cats Disappeared from the World',-.982,.225,.650,.104,'#f2dda0',.127],
     ['Absolute Batman — The Zoo',-.991,.269,.665,.113,'#26272b',-.039],
@@ -57,13 +69,22 @@ export function addCollection(scene,images,tools){
     for(const side of [-1,1])box(p,0,0,side*(d-.008)/2,w,1,.008,tint,.003);
     box(p,-w/2+.009,0,0,.025,1,d,tint,.01);
     for(let j=1;j<6;j++)box(p,w/2-.011,0,d*(j/6-.5),.002,.968,.0018,'#b9a47f');
-    print(p,i,w,1,d/2+.0007);
+    const exposed=face(p,0,-.4905,0,w-.026,d-.014,pages,'#d6c6ad');
+    exposed.rotation.x=Math.PI/2;
+    exposed.userData.artwork=true;
+    print(p,i,w,1,d/2+.0007).userData.finish='paper';
     const spine=paint(640,72,c=>{
       c.fillStyle=tint;c.fillRect(0,0,640,72);
-      c.fillStyle=i?'#e6f4ff':'#58432a';c.font='bold 32px serif';c.textAlign='center';
-      c.fillText(title,320,48,590);
+      const shade=c.createLinearGradient(0,0,0,72);
+      shade.addColorStop(0,'#17101bc9');shade.addColorStop(.17,'#ffebbf36');
+      shade.addColorStop(.48,'#f8e9da09');shade.addColorStop(1,'#1c1125c7');
+      c.fillStyle=shade;c.fillRect(0,0,640,72);
+      c.fillStyle=i?'#d3dff2':'#58432a';c.font='bold 31px serif';c.textAlign='center';
+      c.fillText(title,320,47,535);
+      for(const x of [19,25,614,620])c.fillRect(x,5,2,62);
     });
-    const label=face(p,-w/2-.004,0,0,.98,d*.8,spine);
+    const label=face(p,-w/2-.004,0,0,.98,d*.8,spine,'#d9cab8');
+    label.userData.artwork=true;label.userData.finish='paper';
     label.rotation.order='YXZ';label.rotation.y=-Math.PI/2;label.rotation.z=-Math.PI/2;
   }
   addFigures({item,top,bookTop:level,tools});

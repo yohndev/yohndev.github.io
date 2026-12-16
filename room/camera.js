@@ -21,7 +21,7 @@ export function fitPlant(plant,camera,width,height){
 
 // Keep the screen parallel to the image plane. Off-axis projection lets the
 // camera travel around the desk without skewing the interactive HTML.
-export function positionCamera(camera,width,height,t,dx=0,dy=0,clock=0){
+export function positionCamera(camera,width,height,t,dx=0,dy=0,clock=0,crop={x:0,y:0,size:1}){
   const aspect=width/height;
   const deskSpan=restingSpan(aspect);
   const deskFocal=restingFocal(deskSpan);
@@ -43,8 +43,12 @@ export function positionCamera(camera,width,height,t,dx=0,dy=0,clock=0){
   const plane=(z-targetZ)/focal;
   camera.position.set(cx,cy,z);
   camera.aspect=aspect;
-  camera.setViewOffset(width,height,(mix(aimX,alarm.x,clock)-cx)*height/plane,
-    (cy-mix(aimY,.051*zoom,clock))*height/plane+clock*.145*height,width,height);
+  const weight=(1-clock)*(1-t);
+  const size=mix(1,crop.size,weight);
+  const left=(mix(aimX,alarm.x,clock)-cx)*height/plane;
+  const top=(cy-mix(aimY,.051*zoom,clock))*height/plane+clock*.145*height;
+  camera.setViewOffset(width,height,left+weight*crop.x*width,
+    top+weight*crop.y*height,width*size,height*size);
   camera.updateMatrixWorld();
   const a=new Vector3(-panel.width/2,panel.y+panel.height/2,panel.z).project(camera);
   const b=new Vector3(panel.width/2,panel.y-panel.height/2,panel.z).project(camera);

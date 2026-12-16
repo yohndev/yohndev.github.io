@@ -88,7 +88,8 @@ export function inspector(schedule,scene,camera,shadowFrame){
       if(Math.abs(angle-goal)<.001)angle=goal;
     }
     const eye=camera.position;
-    const distance=item.scale.x*Math.max(.36,.43/camera.aspect)/(2*Math.tan(camera.fov*Math.PI/360));
+    // Fit the lifted frame even when the desk lens is magnified.
+    const distance=item.scale.x*Math.max(.36,.43/camera.aspect)*camera.projectionMatrix.elements[5]/2;
     const center=new Vector3(0,0,0).unproject(camera).sub(eye);
     center.multiplyScalar(-distance/center.z).add(eye);
     // Lift clear of the keyboard first, then bring the print towards the eye.

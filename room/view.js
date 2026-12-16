@@ -32,6 +32,7 @@ export async function createView(scene,frame,focusLaptop) {
   let width=0,height=0,request=0,last=0,active=false;
   let amount=0,from=0,target=0,start=0;
   let x=0,y=0,goalX=0,goalY=0;
+  const crop={x:0,y:0,size:1};
   scene.prepend(surface.domElement);
   const props=room.userData.desk;
   let backgroundValid=false;
@@ -59,7 +60,14 @@ export async function createView(scene,frame,focusLaptop) {
     viewer.advance(now);
     if(viewer.active){input.release();goalX=x;goalY=y}
     x+=(goalX-x)*k;y+=(goalY-y)*k;
-    const rect=positionCamera(camera,width,height,amount,x,y,viewer.clock);
+    // Interpolate all three coordinates together to keep the cursor anchored.
+    let focusing=false;
+    if(!viewer.active)for(const key of ['x','y','size']){
+      const diff=input.crop[key]-crop[key];
+      if(Math.abs(diff)<.00002)crop[key]=input.crop[key];
+      else {crop[key]+=diff*k;focusing=true}
+    }
+    const rect=positionCamera(camera,width,height,amount,x,y,viewer.clock,crop);
     // Project the original desktop without remounting windows, changing focus or resampling text.
     frame.style.setProperty('--panel-transform',
       'translate3d('+rect.x+'px,'+rect.y+'px,0) scale('+rect.w/1080+','+rect.h/648+')');
@@ -69,7 +77,7 @@ export async function createView(scene,frame,focusLaptop) {
     // The lifted frame has its own transparent canvas. Keep the room's last
     // composite while it turns, unless a clock tick, resize or animation intervenes.
     const stationary=viewer.holdingFrame&&!moving&&phase===1;
-    const changing=moving||phase<1||Math.abs(goalX-x)+Math.abs(goalY-y)>(surface.isSoftware ? .0007 : .00005);
+    const changing=focusing||moving||phase<1||Math.abs(goalX-x)+Math.abs(goalY-y)>(surface.isSoftware ? .0007 : .00005);
     if(!stationary||!backgroundValid)surface.render(room,camera,width,height,changing||inspecting);
     backgroundValid=stationary;
     scene.classList.add('room-ready');

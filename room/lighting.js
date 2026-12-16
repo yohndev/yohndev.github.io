@@ -13,6 +13,9 @@ export function bakeLight(scene){
   scene.traverse(mesh=>{
     if(!mesh.isMesh||!mesh.material.vertexColors||mesh.name.startsWith('Print '))return;
     const {position,normal}=mesh.geometry.attributes;
+    let figure=mesh.parent;
+    while(figure&&!figure.userData.figure)figure=figure.parent;
+    const phosphor=mesh.userData.finish==='phosphor';
     const lit=new Float32BufferAttribute(position.count*3,3);
     const dim=new Float32BufferAttribute(position.count*3,3);
     const matrix=new Matrix3().getNormalMatrix(mesh.matrixWorld);
@@ -27,7 +30,12 @@ export function bakeLight(scene){
       const contact=.51+.49*smooth(p.y,-.012,.085);
       const recess=mesh.parent.userData.shelf
         ? .52+.48*smooth(p.z,shelf.back,shelf.front):1;
-      const visibility=contact*(.79+.21*smooth(p.z,-.17,.24))*recess;
+      // A little occlusion beneath the heads, and where the feet meet the shelf.
+      const height=figure?(p.y-figure.position.y)/figure.scale.y:0;
+      const neck=phosphor ? .08 : 0;
+      const occlusion=figure?(.56+.44*smooth(height,-.505,-.415))*
+        (1-.29*(1-smooth(Math.abs(height-neck),.006,.095))):1;
+      const visibility=occlusion*contact*(.79+.21*smooth(p.z,-.17,.24))*recess;
       const ambient=visibility*(.119+.355*sideLight+.148*front+.104*up);
       // The teal panel illuminates the keys and the inward faces of nearby props.
       const screen=Math.max(0,1-Math.abs(p.z)*2.6)*Math.max(0,1-Math.abs(p.x)*1.42)*
@@ -40,11 +48,13 @@ export function bakeLight(scene){
       // The hood shades the upper wall. Soft cutoffs and a broad secondary
       // source on the walnut keep the undersides warm without flattening them.
       const down=.30+.70*smooth(key.y,-.15,.53);
-      if(mesh.userData.finish==='phosphor'){
-        // Pigment retains a pale glow after the desk lamp goes out.
-        const wrap=.52+.32*up+.19*front+.15*sideLight;
-        lit.setXYZ(i,wrap,wrap*.993,wrap*.87);
-        dim.setXYZ(i,wrap*.82,wrap*1.13,wrap*.61);
+      if(phosphor){
+        // Soft backlit resin, with the strongest glow at the curved edges.
+        const rim=(1-front)**2, keySide=Math.max(0,n.dot(key));
+        const wrap=occlusion*(.39+.35*up+.15*front+.14*sideLight+.20*keySide+.15*rim);
+        lit.setXYZ(i,wrap*1.08,wrap,wrap*(.95+.56*up));
+        const glow=occlusion*(.55+.19*up+.26*rim+.11*sideLight);
+        dim.setXYZ(i,glow*.84,glow*1.16,glow*.70);
         continue;
       }
       const direct=recess*down*Math.max(0,(n.dot(key)+.105)/1.105)/(.29+2.23*distanceSq);

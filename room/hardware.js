@@ -1,3 +1,4 @@
+import {paint} from './surfaces.js';
 import {shelf} from './layout.js';
 
 export function addHardware({item,print,tools}){
@@ -15,7 +16,7 @@ export function addHardware({item,print,tools}){
     box(p,0,0,0,w,1,.035,uno?'#084e87':'#1d2426',.014);
     const art=uno?[[.07,.448],[.591,.119],[.95,.464],[.437,.834]]:
       [[.27,.083],[.73,.083],[.73,.896],[.27,.896]];
-    print(p,uno?3:4,w,.992,.0185,art);
+    print(p,uno?3:4,w,.992,.0185,art).userData.finish='plastic';
     const pin=(x,y,r,tint,z)=>{
       const m=cylinder(p,x,y,z,r,r,.007,tint,8);
       m.rotation.x=Math.PI/2;
@@ -57,11 +58,17 @@ export function addHardware({item,print,tools}){
       shield.position.set(-.002,.303,.052);
       box(p,0,-.452,.049,.141,.132,.064,metal,.008);
       box(p,0,-.52,.051,.115,.01,.039,ink);
+      for(let j=-2;j<=2;j++)box(p,j*.018,-.525,.047,.008,.003,.006,gold);
       for(const s of [-1,1]){
         box(p,s*.162,-.429,.034,.071,.087,.031,metal);
         pin(s*.162,-.429,.026,ink,.051);
       }
     }
+    p.traverse(part=>{
+      if(!part.isMesh||part.material.map)return;
+      const color=part.material.color.getHex();
+      part.userData.finish=(color===0xc5c9c6||color===0xd9b65a)?'metal':'plastic';
+    });
   }
 }
 
@@ -72,11 +79,20 @@ export function addBadge({scene,item,print,tools}){
   rod(scene,[x,.639,z],[x,.639,z+.006],.01,'#d7ac67');
   const p=item('Poland–Philippines IT Business Summit · Hackathon badge',x,.296,z,.342,0,0);
   p.rotation.z=-.034;
+  const weave=paint(32,384,c=>{
+    c.fillStyle='#f7bc28';c.fillRect(0,0,32,384);
+    for(let j=0;j<384;j+=4){
+      c.fillStyle='#fff4be4d';c.fillRect(0,j,32,1);
+      c.fillStyle='#83401899';c.fillRect(3,j,2,3);c.fillRect(27,j,2,3);
+    }
+  });
   for(const side of [-1,1]){
     const strap=box(p,side*.023,.324,0,.031,.355,.006,side<0?'#eab725':'#ffd542',.002);
     strap.rotation.z=-side*.068;
     const stitch=box(p,side*.035,.324,.0033,.002,.354,.001,'#b67e17');
     stitch.rotation.z=strap.rotation.z;
+    const ribbon=face(p,side*.023,.324,.0035,.03,.353,weave,'#dec69f');
+    ribbon.rotation.z=strap.rotation.z;ribbon.userData.artwork=true;
   }
   const sleeve=box(p,0,-.149,0,.492,.701,.016,'#abc6ee',.007);
   sleeve.material=sleeve.material.clone();
@@ -92,6 +108,17 @@ export function addBadge({scene,item,print,tools}){
   }
   box(p,0,.116,.014,.48,.009,.007,'#7087ac');
   box(p,0,.175,.016,.071,.083,.028,'#718fd4',.01).rotation.z=.24;
+  box(p,0,.207,.031,.041,.065,.012,'#839edb',.005).userData.finish='plastic';
+  rod(p,[0,.185,.038],[0,.185,.043],.009,'#d1c9b8',20).userData.finish='metal';
+  const reflection=paint(256,320,(c,w,h)=>{
+    const g=c.createLinearGradient(0,0,w,h*.48);
+    for(const [t,color] of [[0,'#ddf7ff00'],[.25,'#ddf7ff23'],[.27,'#ddf7ff06'],
+      [.64,'#ffffff00'],[.83,'#fffbdc24'],[.85,'#ffffff00'],[1,'#ffffff0b']])g.addColorStop(t,color);
+    c.fillStyle=g;c.fillRect(0,0,w,h);
+    c.strokeStyle='#e1f3ff82';c.lineWidth=2;c.strokeRect(2,2,w-4,h-4);
+  });
+  const shine=face(p,0,-.19,.0175,.472,.604,reflection);
+  Object.assign(shine.material,{transparent:true,depthWrite:false});
   const gloss=box(p,0,-.19,.016,.46,.59,.002,'#c4dfff');
   gloss.material=gloss.material.clone();
   Object.assign(gloss.material,{transparent:true,opacity:.06,depthWrite:false});
