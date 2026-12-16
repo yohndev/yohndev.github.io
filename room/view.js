@@ -1,4 +1,5 @@
 import {deskControls} from './desk-controls.js';
+import {createBloom} from './bloom.js';
 import { WebGLRenderer, PerspectiveCamera, TextureLoader, SRGBColorSpace, Raycaster, Vector2 } from './vendor/three.module.min.js';
 import {buildRoom, prints, photo} from './model.js';
 import {positionCamera} from './camera.js';
@@ -24,6 +25,7 @@ export async function createView(scene,frame,focusLaptop) {
     throw error;
   }
   const room=buildRoom(maps,Math.floor(Math.random()*4294967296));
+  let bloom=createBloom(renderer);
   const laptop=room.getObjectByName('Laptop');
   const camera=new PerspectiveCamera(34,1,.02,12);
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
@@ -57,7 +59,7 @@ export async function createView(scene,frame,focusLaptop) {
       'translate3d('+rect.x+'px,'+rect.y+'px,0) scale('+rect.w/1080+','+rect.h/648+')');
     controls.project(camera,width,height,!target&&amount<.01&&!viewer.active);
     const moving=controls.animate(now,reduce.matches);
-    renderer.render(room,camera);
+    bloom.render(room,camera);
     const inspecting=viewer.render(width,height,delta);
     scene.classList.add('room-ready');
     if(inspecting||moving||phase<1||Math.abs(goalX-x)+Math.abs(goalY-y)>.00005)schedule();
@@ -133,9 +135,9 @@ export async function createView(scene,frame,focusLaptop) {
   });
 
   canvas.addEventListener('webglcontextlost',event=>{
-    event.preventDefault();lost=true;viewer.restore();scene.classList.remove('room-ready');
+    event.preventDefault();lost=true;bloom.dispose();viewer.restore();scene.classList.remove('room-ready');
   });
-  canvas.addEventListener('webglcontextrestored',()=>{lost=false;sync()});
+  canvas.addEventListener('webglcontextrestored',()=>{bloom=createBloom(renderer);lost=false;sync()});
   new ResizeObserver(sync).observe(scene);
   document.addEventListener('visibilitychange',sync);
   reduce.addEventListener('change',sync);

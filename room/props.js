@@ -19,7 +19,7 @@ function clockFace(c,time,armed){
     const lit=digits[Number(time[i])];
     segments.forEach(([a,b,w,h],j)=>{
       const on=lit.includes('abcdefg'[j]);
-      c.fillStyle=on?'#ff9958':'#422021';
+      c.fillStyle=on?'#ffad68':'#422021';
       c.shadowColor='#ff3512';
       c.shadowBlur=on?13:0;
       c.fillRect(x+a,b,w,h);
@@ -29,6 +29,10 @@ function clockFace(c,time,armed){
   for(const y of [39,94])c.fillRect(230,y,14,14);
   if(armed)c.fillRect(466,4,14,14);
   c.restore();
+  const glass=c.createLinearGradient(0,0,62,184);
+  glass.addColorStop(0,'#ffddb72d');glass.addColorStop(.48,'#e4c4a112');
+  glass.addColorStop(.5,'#47221603');glass.addColorStop(1,'#0e000815');
+  c.fillStyle=glass;c.fillRect(0,0,512,184);
 }
 
 export function addProps(scene,{group,box,mesh,cylinder,face}){
@@ -39,10 +43,11 @@ export function addProps(scene,{group,box,mesh,cylinder,face}){
   for(const x of [-.078,.078])box(clock,x,.007,0,.036,.014,.057,'#281b1b',.005);
   box(clock,0,.058,0,.224,.098,.085,'#a74728',.014);
   box(clock,0,.058,.041,.207,.084,.013,'#351e18',.006);
+  box(clock,0,.058,.043,.203,.08,.011,'#251b19',.005);
   box(clock,-.021,.109,-.003,.092,.009,.031,'#f6ce91',.004);
   for(const x of [.05,.079])cylinder(clock,x,.108,-.003,.01,.011,.009,'#342222');
   const display=paint(512,184,()=>{});
-  face(clock,0,.058,.048,.186,.067,display);
+  face(clock,0,.058,.049,.186,.067,display);
   let previous='';
   function updateClock(date,armed=false){
     const time=manilaTime.format(date);
@@ -81,7 +86,11 @@ export function addProps(scene,{group,box,mesh,cylinder,face}){
       if(happy){c.arc(x,137,19,Math.PI,2*Math.PI);c.stroke();}
       else {c.roundRect(x-23,106,46,46,10);c.fill();}
     }
-    c.restore();eyes.needsUpdate=true;
+    c.restore();
+    const glint=c.createRadialGradient(66,22,2,66,22,110);
+    glint.addColorStop(0,'#d3f7ff65');glint.addColorStop(1,'#80a2b100');
+    c.fillStyle=glint;c.fillRect(0,0,256,256);
+    eyes.needsUpdate=true;
   }
   expression(false);
   return {clock,robot,body,expression,updateClock};

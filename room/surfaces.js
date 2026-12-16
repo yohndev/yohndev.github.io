@@ -19,7 +19,7 @@ export function paint(w,h,draw) {
 function pool(c,x,y,rx,ry,color,angle=0) {
   c.save(); c.translate(x,y); c.rotate(angle); c.scale(rx,ry);
   const g=c.createRadialGradient(0,0,0,0,0,1);
-  g.addColorStop(0,color); g.addColorStop(1,'transparent');
+  g.addColorStop(0,color); g.addColorStop(1,color.slice(0,7)+'00');
   c.fillStyle=g; c.fillRect(-1,-1,2,2); c.restore();
 }
 function tooth(c,w,h,amount,rng) {
@@ -31,52 +31,135 @@ function tooth(c,w,h,amount,rng) {
   c.putImageData(buffer,0,0);
 }
 
+// One monochrome texture block gives plaster its pores and fine sanding marks.
+// Reusing the same seed keeps the grain stationary when the lamp changes.
+function patina(c,w,h,seed,octaves){
+  const rng=randomStream(seed), layer=document.createElement('canvas');
+  c.save();c.globalCompositeOperation='soft-light';
+  for(const [width,height,opacity] of octaves){
+    layer.width=width;layer.height=height;
+    const ctx=layer.getContext('2d'),img=ctx.createImageData(width,height);
+    for(let i=0;i<img.data.length;i+=4){
+      img.data[i]=img.data[i+1]=img.data[i+2]=rng()*255;
+      img.data[i+3]=255;
+    }
+    ctx.putImageData(img,0,0);
+    c.globalAlpha=opacity;c.drawImage(layer,0,0,w,h);
+  }
+  c.restore();
+}
+
 export function wall(lit=true) {
-  return paint(2048,1024,(c,w,h)=>{
-    const rng=randomStream(310);
-    c.fillStyle='#4f3025'; c.fillRect(0,0,w,h);
-    pool(c,1024,635,780,650,'#ad6746');
-    if(lit)pool(c,1460,805,345,320,'#ec7e31');
-    if(lit)pool(c,1430,841,190,144,'#ffb34a');
-    pool(c,630,820,225,255,'#261917c9');
-    pool(c,1000,1030,1280,86,'#180f0be0');
-    tooth(c,w,h,15,rng);
+  return paint(1536,768,(c,pw,ph)=>{
+    const w=2048,h=1024;
+    c.scale(pw/w,ph/h);
+    const wash=c.createLinearGradient(0,480,0,h);
+    wash.addColorStop(0,'#50352f');wash.addColorStop(.68,'#865a42');
+    wash.addColorStop(1,'#774b35');
+    c.fillStyle=wash;c.fillRect(0,0,w,h);
+    pool(c,730,812,440,350,'#d0a47868');
+    pool(c,615,870,230,260,'#2d221e91');
+    if(lit){
+      // Amber spill and a smaller diffuse highlight below the shade.
+      pool(c,1325,827,600,465,'#efab6abd');
+      pool(c,1390,900,325,263,'#ffbe74c9');
+      pool(c,1388,911,173,140,'#ffe2a59c');
+    }
+    pool(c,975,935,360,252,'#281814ad');
+    const seam=c.createLinearGradient(0,940,0,h);
+    seam.addColorStop(0,'#26171200');seam.addColorStop(.73,'#26171230');
+    seam.addColorStop(1,'#160c09b8');c.fillStyle=seam;c.fillRect(0,940,w,h-940);
+    patina(c,w,h,310,[[55,29,.064],[246,145,.066],[967,503,.098]]);
+    tooth(c,pw,ph,9,randomStream(516));
   });
 }
 
+// Bands of early and late growth bend around the same grain lines.
+// Generate the fibers once at a smaller resolution for both lighting states.
+let fibers;
+function walnutGrain(){
+  if(fibers)return fibers;
+  fibers=document.createElement('canvas');
+  const w=fibers.width=1024,h=fibers.height=640;
+  const ctx=fibers.getContext('2d'),img=ctx.createImageData(w,h),rng=randomStream(43);
+  const rings=new Float32Array(2048);
+  for(let i=0;i<rings.length;i++)rings[i]=rng()-.5;
+  for(let y=0;y<h;y++){
+    for(let x=0;x<w;x++){
+      const z=y+3.3*Math.sin(x*.017+y*.043)+1.7*Math.cos(x*.030-y*.112)
+        +2.5*Math.sin(x*.006-y*.056)+.25*rng();
+      const band=rings[Math.floor((z+16)*2)];
+      const t=124+Math.sin(z*.32)*18+Math.sin(.144*z)*20+band*71+38*(rng()-.5);
+      const j=4*(y*w+x);
+      img.data[j]=img.data[j+1]=img.data[j+2]=t;img.data[j+3]=255;
+    }
+  }
+  ctx.putImageData(img,0,0);
+  return fibers;
+}
+
 export function walnut(lit=true) {
-  return paint(3072,1280,(c,w,h)=>{
-    const rng=randomStream(43);
-    c.fillStyle='#814328'; c.fillRect(0,0,w,h);
-    pool(c,1550,484,1120,720,'#bc6936');
-    if(lit)pool(c,2025,375,323,433,'#ffad4f');
-    if(lit)pool(c,2010,493,153,395,'#ffb3539e');
-    for(let i=0;i<6100;i++){
-      const y=rng()*h,x=rng()*w-320,length=42+550*rng();
-      c.strokeStyle=rng()>.42?'#39170929':'#ffd49720';
-      c.lineWidth=.4+rng()*2.1;
-      c.beginPath();
-      for(let j=0;j<=length;j+=12){
-        const u=x+j;
-        c.lineTo(u,y+3*Math.sin(.018*u+.05*y)+7*Math.sin(.005*u+y*.014)+rng());
-      }
-      c.stroke();
+  return paint(2304,960,(c,pw,ph)=>{
+    const w=3072,h=1280;
+    c.scale(pw/w,ph/h);
+    const finish=c.createLinearGradient(0,0,0,880);
+    finish.addColorStop(0,'#573223');finish.addColorStop(.08,'#89523a');
+    finish.addColorStop(.65,'#a3623d');finish.addColorStop(1,'#834328');
+    c.fillStyle=finish;c.fillRect(0,0,w,h);
+
+    // The texture covers z = -.42 to 1.58. Its visible front edge is at .935.
+    c.save();c.translate(w/2,269);c.scale(640,640);
+    pool(c,-.76,.07,.73,.81,'#321c14a0');
+    pool(c,-.52,.45,.40,.55,'#61a39438');
+    if(lit){
+      pool(c,.72,.05,.85,.83,'#ea8843c4');
+      pool(c,.735,.165,.464,.635,'#ffba6ad6');
+      pool(c,.724,.28,.216,.57,'#ffdda292',.09);
+      pool(c,.765,.09,.192,.23,'#fff1beaa');
+      // Light grazes the varnish beside the clock and spreads toward the front.
+      pool(c,.778,.525,.086,.48,'#ffdd9971',-.06);
+      pool(c,.744,.8,.39,.36,'#ed935235');
     }
-    for(const y of [150,383,640,856]){
-      c.fillStyle='#361d1880'; c.fillRect(0,y,w,2);
-      c.fillStyle='#f7be8033'; c.fillRect(0,y+2,w,1);
+    pool(c,-.697,.542,.056,.14,'#54d2f324',.12);
+    pool(c,.616,.686,.126,.126,'#ff70342b',.24);
+    c.restore();
+    c.save();
+    c.globalCompositeOperation='soft-light';c.globalAlpha=.64;
+    c.drawImage(walnutGrain(),0,0,w,h);
+    c.restore();
+    patina(c,w,h,705,[[160,480,.136],[571,785,.103]]);
+    const rng=randomStream(128);
+    for(let i=0;i<5500;i++){
+      const x=rng()*w,y=rng()*h;
+      c.fillStyle=rng()<.58?'#36180e3c':'#ffe1ab2c';
+      c.fillRect(x,y,2+46*rng()**3,.35+rng());
     }
-    // Desk runs from z = -.42 to 1.58, width 4.8.
-    c.translate(w/2,269); c.scale(640,640);
-    for(const [x,z,rx,rz] of [[-.87,-.10,.14,.13],[-.62,.14,.105,.105],[.67,.074,.15,.068],[.918,-.088,.125,.115],[-.702,.43,.077,.061],[.639,.558,.118,.057]]){
-      pool(c,x-.075,z+.01,rx*2,rz*1.6,'#170d0dd9',-.22);
-      pool(c,x,z,rx*1.28,rz*1.25,'#120707');
-      pool(c,x,z,rx*1.12,rz*1.10,'#130908');
+    for(const y of [151,382,649,856]){
+      c.fillStyle='#371e155c';c.fillRect(0,y,w,1.4);
+      c.fillStyle='#ffd8982e';c.fillRect(0,y+1.5,w,.85);
     }
-    c.fillStyle='#160b0a'; c.shadowColor='#1b0806'; c.shadowBlur=28;
-    c.fillRect(-.507,-.005,1.007,.535);
-    c.shadowBlur=10; c.fillRect(-.505,-.005,1.01,.543);
-    c.resetTransform(); tooth(c,w,h,12,rng);
+
+    c.save();c.translate(w/2,269);c.scale(640,640);
+    // Soft angled penumbrae and a much tighter contact at each footprint.
+    for(const [x,z,rx,rz,turn] of [[-.87,-.10,.134,.123,0],[-.62,.14,.109,.108,0],
+      [.918,-.088,.131,.128,0],[-.702,.43,.078,.062,-.32],[.639,.558,.126,.061,.32]]){
+      const a=Math.atan2(z+.086,x-.74);
+      if(lit)pool(c,x+.093*Math.cos(a),z+.093*Math.sin(a),rx*2.16,rz*1.24,'#29150eb6',a);
+      pool(c,x,z,rx*1.66,rz*1.65,'#1d0e0cc5',turn);
+      pool(c,x,z,rx*1.27,rz*1.28,'#100708ed',turn);
+      pool(c,x,z,rx*1.04,rz*1.04,'#12090a',turn);
+    }
+    for(const sign of [-1,1]){
+      pool(c,-.702+sign*.037,.43-sign*.012,.023,.03,'#100606');
+      pool(c,.639+sign*.065,.558+sign*.021,.029,.04,'#100606');
+    }
+    c.fillStyle='#1d0f0c';c.shadowColor='#210e0bce';c.shadowBlur=28;
+    c.shadowOffsetX=lit?-10:0;c.shadowOffsetY=lit?5:2;
+    c.fillRect(-.50,-.005,1,.545);
+    c.shadowBlur=8;c.shadowColor='#150805f0';c.shadowOffsetX=-1;
+    c.fillRect(-.505,-.005,1.01,.552);
+    c.restore();
+    tooth(c,pw,ph,9,randomStream(57));
   });
 }
 

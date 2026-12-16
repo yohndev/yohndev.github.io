@@ -3,7 +3,7 @@
 html[data-mode=laptop] .experience { filter:none; perspective:none; background:#291b17 }
 .scene.room-ready .room-canvas {display:block;position:absolute;inset:0;width:100%;height:100%}
 .scene.room-ready {background-image:none}
-.analog-lens .camcorder-grain {opacity:.18;filter:contrast(1.26)}
+.analog-lens .camcorder-grain {opacity:.19;filter:contrast(1.3)}
 .analog-lens .camcorder-vignette {background:radial-gradient(ellipse at 50% 47%,transparent 44%,rgba(33,10,5,.17) 79%,rgba(13,7,8,.46) 100%)}
 @media(min-width:701px){
   #scene,#scene.zoomed {
@@ -18,15 +18,17 @@ html[data-mode=laptop] .experience { filter:none; perspective:none; background:#
   #scene .foreground-plane {position:absolute;inset:0;pointer-events:none;translate:none}
   #screenFrame {
     left:30.81%;top:26.47%;width:38.38%;height:38.68%;border:0;transform:none;
-    transform-origin:0 0;box-shadow:0 0 11px #0322209c;pointer-events:auto;filter:none;
+    transform-origin:0 0;box-shadow:0 0 7px #042321ae,0 0 20px #50cac32e,0 0 56px #32baa82e;pointer-events:auto;filter:none;
   }
+  #scene.room-ready #typedIntro {text-shadow:0 0 5px #d9fff681,0 0 17px #93fff560,2px 2px #253f38}
+  #scene.room-ready .shortcuts .app-icon {filter:drop-shadow(0 0 6px #b2fff22b)}
   #scene.room-ready #screenFrame {
     top:0;left:0;width:1080px;height:648px;transform:var(--panel-transform)!important;
     will-change:transform;backface-visibility:hidden;
   }
   #scene.room-ready #desktop {transform:none!important}
   #screenFrame::after {
-    opacity:1;box-shadow:inset 0 0 26px #02191188;
+    opacity:1;box-shadow:inset 0 0 32px #02191188;
     background:linear-gradient(130deg,#fff5d412,transparent 55%),repeating-linear-gradient(0deg,#0109050c 0 1px,transparent 1px 3px);
   }
   .experience:has(.zoomed) ~ .simple-mode-switch {bottom:4px;right:8px;padding:3px 7px;font-size:12px;background:#201712bd}

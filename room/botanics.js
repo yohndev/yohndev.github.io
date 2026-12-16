@@ -1,0 +1,125 @@
+import * as T from './vendor/three.core.min.js';
+import {paint, randomStream, label, speckle} from './surfaces.js';
+
+// The lathe seam sits behind the vessel. The two narrow bands follow the
+// sweep of glaze facing the lamp and the much dimmer screen reflection.
+function glaze(clay){
+  return paint(512,256,(c,w,h)=>{
+    const rng=randomStream(clay?95:35);
+    const g=c.createLinearGradient(0,0,w,0);
+    const stops=clay
+      ? [[0,'#895035'],[.34,'#a66542'],[.49,'#be744e'],[.62,'#e3986a'],[.73,'#a05d47'],[1,'#895035']]
+      : [[0,'#968877'],[.29,'#d1c7b4'],[.38,'#fff8e5'],[.43,'#e1d4be'],[.56,'#efe8cd'],[.645,'#fffefa'],[.66,'#fffff5'],[.68,'#e4d8bf'],[1,'#968877']];
+    for(const [x,color] of stops)g.addColorStop(x,color);
+    c.fillStyle=g;c.fillRect(0,0,w,h);
+    for(let i=0;i<(clay?4200:850);i++){
+      c.fillStyle=rng()>.5?'#ffe6bf40':'#43230d36';
+      c.fillRect(rng()*w,rng()*h,1+rng()*2,1+rng());
+    }
+    const shade=c.createLinearGradient(0,0,0,h);
+    shade.addColorStop(0,'#34160866');shade.addColorStop(.25,'#34160800');
+    shade.addColorStop(.75,'#34160800');shade.addColorStop(1,'#341608b3');
+    c.fillStyle=shade;c.fillRect(0,0,w,h);
+  });
+}
+
+function foliage(plant,{mesh,rod,geo}){
+  // Stem end, blade tip, half width, arch, roll. Vary the silhouette so
+  // there is space between blades and enough of the pot's mouth stays visible.
+  const blades=[
+    [-.02,.50,-.05,-.12,.64,-.08,.065,.04,-.42],
+    [.04,.46,-.06,.19,.55,-.08,.072,.053,-.65],
+    [-.10,.396,-.04,-.26,.39,.01,.066,.055,.45],
+    [.02,.54,-.01,.142,.437,.022,.08,.055,-.27],
+    [-.059,.451,.005,-.177,.528,.005,.064,.041,.35],
+    [.097,.386,-.054,.24,.287,.004,.075,.056,.26],
+    [-.102,.33,.015,-.239,.235,.063,.063,.041,-.49],
+    [.01,.409,.014,-.07,.310,.104,.078,.057,.58],
+    [.087,.354,.056,.187,.237,.094,.065,.055,-.09],
+    [-.081,.418,.088,-.218,.38,.153,.065,.057,.19],
+    [.048,.455,.076,.178,.378,.126,.077,.033,.23],
+    [-.058,.342,.124,-.113,.19,.165,.068,.042,-.26],
+    [.008,.324,.086,.061,.231,.195,.052,.035,.21],
+    [.048,.298,-.05,.207,.222,-.056,.053,.048,-.5]
+  ];
+  const atlas=paint(768,256,(c,w,h)=>{
+    const rng=randomStream(276);
+    for(let i=0;i<3;i++){
+      c.save();c.translate(i*256,0);
+      const g=c.createLinearGradient(0,0,256,0);
+      const colors=[['#626427','#a49d47','#697326'],['#324227','#7a8b35','#415523'],['#697128','#b2ae57','#858935']][i];
+      g.addColorStop(0,colors[0]);g.addColorStop(.47,colors[1]);g.addColorStop(.52,colors[2]);g.addColorStop(1,colors[0]);
+      c.fillStyle=g;c.fillRect(0,0,256,h);
+      for(let side of [-1,1])for(let j=0;j<8;j++){
+        const y=j*31+rng()*8;
+        c.beginPath();c.moveTo(128,y);c.quadraticCurveTo(128+side*96,y+27,128+side*132,y+65);
+        c.strokeStyle='#e7dd9142';c.lineWidth=3;c.stroke();
+        c.lineTo(128+side*120,y+82);c.lineTo(128,y+6);
+        c.fillStyle=rng()<.33?'#e7d67455':'#221e151e';c.fill();
+      }
+      c.fillStyle='#d7c785bb';c.fillRect(126,0,4,h);c.restore();
+    }
+  });
+  const vertices=[],indices=[],uv=[];
+  blades.forEach(([x,y,z,tx,ty,tz,width,arch,roll],index)=>{
+    const start=new T.Vector3(x,y,z),end=new T.Vector3(tx,ty,tz);
+    const dir=end.clone().sub(start).normalize();
+    const across=new T.Vector3(0,.45,1).cross(dir).normalize().applyAxisAngle(dir,roll);
+    const normal=dir.clone().cross(across);
+    const root=[x*.28,.196,z*.28],joint=[x*.34,(.19+y)*.5,z*.46];
+    rod(plant,root,joint,.004,'#586125',5);
+    rod(plant,joint,start.toArray(),.003,'#838338',5);
+    const base=vertices.length;
+    const outline=[.08,.83,1,.91,.72,.44,.23,.012];
+    for(let j=0;j<outline.length;j++){
+      const t=j/(outline.length-1);
+      const p=start.clone().lerp(end,t);
+      p.y+=arch*Math.sin(t*Math.PI);
+      for(let k=0;k<5;k++){
+        const a=(k-2)*.5;
+        const point=p.clone().addScaledVector(across,a*width*outline[j]);
+        point.addScaledVector(normal,width*outline[j]*(.22-.26*Math.abs(a)+a*t*roll));
+        vertices.push(point.toArray());
+        uv.push(((index%3)+.03+k*.235)/3,.99-t*.98);
+        if(k&&j){
+          const n=base+5*j+k;
+          indices.push(n-6,n-1,n-5,n-5,n-1,n);
+        }
+      }
+    }
+  });
+  const geometry=geo(vertices,indices);
+  geometry.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+  mesh(plant,geometry,'#ffffff',0,0,0,atlas);
+}
+
+export function addBotanics(scene,tools){
+  const {group,mesh,cylinder}=tools;
+  const plant=group(scene,-.87,0,-.10);
+  const mug=group(scene,-.62,0,.14);
+  const vessel=(parent,profile,map,n)=>{
+    const path=profile.map(([r,y])=>new T.Vector2(r,y));
+    mesh(parent,new T.LatheGeometry(path,n,-Math.PI),'#ffffff',0,0,0,map);
+  };
+  vessel(plant,[[.062,.002],[.083,.003],[.084,.012],[.079,.017],[.098,.043],[.122,.105],[.125,.13],[.121,.152],[.113,.172],[.113,.183],[.124,.185],[.125,.201],[.122,.207],[.111,.207],[.106,.201],[.106,.188]],glaze(true),26);
+  cylinder(plant,0,.19,0,.108,.104,.008,'#402519',24);
+  const rng=randomStream(301);
+  for(let i=0;i<64;i++){
+    const a=i*2.4,r=.102*Math.sqrt(rng());
+    const pebble=mesh(plant,new T.IcosahedronGeometry(.003+rng()*.006),['#af8d62','#573f2c','#886448','#574732'][i%4],r*Math.cos(a),.195,r*Math.sin(a));
+    pebble.scale.y=.7;
+  }
+  foliage(plant,tools);
+
+  cylinder(mug,0,.008,0,.101,.101,.016,'#a67851',32,speckle());
+  vessel(mug,[[.054,.016],[.064,.017],[.065,.021],[.072,.025],[.076,.033],[.077,.044],[.079,.181],[.08,.193],[.079,.197],[.077,.199],[.074,.198],[.072,.195],[.071,.176]],glaze(false),36);
+  const handle=new T.CatmullRomCurve3([[-.071,.164,0],[-.107,.164,0],[-.126,.145,0],[-.127,.093,0],[-.105,.062,0],[-.071,.055,0]].map(p=>new T.Vector3(...p)));
+  mesh(mug,new T.TubeGeometry(handle,20,.011,8),'#f6e6cc',0,0,0);
+  cylinder(mug,0,.178,0,.072,.072,.004,'#301811',36);
+  mesh(mug,new T.TorusGeometry(.069,.0015,4,32),'#9b572e',0,.18,0).rotation.x=Math.PI/2;
+  const glint=mesh(mug,new T.TorusGeometry(.064,.0016,4,14,1.65),'#ffd8a7',0,.1805,0);
+  glint.rotation.x=-Math.PI/2;glint.rotation.z=.22;
+  const decal=mesh(mug,new T.CylinderGeometry(.0796,.0782,.104,24,1,true,-.73,1.46),'#fff7e9',0,.107,0,label('nasa'));
+  decal.material.alphaTest=.4;decal.rotation.y=.27;
+  return {plant,mug};
+}

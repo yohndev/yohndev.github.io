@@ -2,7 +2,7 @@ import {WebGLRenderer,Scene,Vector2,Vector3,Raycaster,Quaternion,MathUtils} from
 
 // The transparent surface carries the frame above the live HTML desktop.
 // Both layers use the same camera and world coordinates.
-export function inspector(schedule,scene,camera){
+export function inspector(schedule,scene,camera,shadowFrame){
   const modal=document.createElement('dialog');
   modal.className='prop-view';
   modal.innerHTML=`<form>
@@ -21,6 +21,7 @@ export function inspector(schedule,scene,camera){
   function restore(){
     if(!item)return;
     if(home.photo){
+      shadowFrame.material.opacity=1;
       home.parent.add(item);
       item.position.copy(home.position);
       item.quaternion.copy(home.rotation);
@@ -96,6 +97,7 @@ export function inspector(schedule,scene,camera){
     center.multiplyScalar(-distance/center.z).add(eye);
     // Lift clear of the keyboard first, then bring the print towards the eye.
     const p=travel;
+    shadowFrame.material.opacity=Math.max(0,1-5*p);
     item.position.lerpVectors(home.position,center,p);
     item.position.y+=.135*Math.sin(Math.PI*p);
     item.position.z+=.12*Math.sin(Math.PI*p);

@@ -40,7 +40,7 @@ export function deskControls(scene,props,schedule,camera){
     schedule();
   });
   light.setAttribute('aria-pressed','true');
-  const viewer=inspector(schedule,scene,camera);
+  const viewer=inspector(schedule,scene,camera,props.shadowFrame);
   const pictureButton=control(frame,'View framed photo',()=>viewer.open(frame,pictureButton,true));
   const {form}=viewer,input=form.querySelector('input');
   const clear=form.querySelector('[type=button]'),note=form.querySelector('p');

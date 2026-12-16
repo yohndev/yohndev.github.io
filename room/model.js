@@ -1,8 +1,11 @@
+import {addBotanics} from './botanics.js';
+import {addLamp} from './lamp.js';
+import {frameShadow,laptopDetails} from './details.js';
 import {pageUV,engraving,buildRails,mat} from './frame.js';
 import {addProps} from './props.js';
 import * as T from './vendor/three.core.min.js';
 import { RoundedBoxGeometry } from './vendor/RoundedBoxGeometry.js';
-import { randomStream, paint, wall, walnut, label, speckle, idleScreen } from './surfaces.js';
+import { randomStream, paint, wall, walnut, label, idleScreen } from './surfaces.js';
 
 export const frontZ=.935;
 export const prints = [
@@ -117,13 +120,16 @@ export function buildRoom(images,seed) {
     paper.name='Print '+file;
     if(i!==3){
       const side=i%2?1:-1;
-      face(p,side*width*.44,h*.47,.0015,.083,.024,null,'#bc956c').rotation.z=-side*.57;
+      const tape=face(p,side*width*.44,h*.47,.0015,.083,.024,null,'#eac28a');
+      tape.rotation.z=-side*.57;
+      Object.assign(tape.material,{transparent:true,opacity:.79,depthWrite:false});
+      tape.name='Tape';
       if(i===0||i===6)face(p,-side*width*.45,-h*.46,.0015,.070,.021,null,'#ab855f').rotation.z=-side*.56;
     }
   });
 
   const laptop=group(scene,0,0,0);laptop.name='Laptop';
-  const caseColor='#bda18e';
+  const caseColor='#af9279';
   box(laptop,0,.352,-.009,1,.61,.044,caseColor,.021);
   box(laptop,0,.352,.011,.952,.548,.014,'#281f1c',.007);
   face(laptop,0,panel.y,panel.z,panel.width,panel.height,idleScreen());
@@ -140,7 +146,7 @@ export function buildRoom(images,seed) {
     let x=-.46;
     for(const units of row){
       const w=units*.92/15;
-      box(laptop,x+w/2,.071,.089+i*.048,w-.005,.022,.043,rng()>.45?'#54423a':'#4b3c37',.006);
+      box(laptop,x+w/2,.071,.089+i*.048,w-.005,.022,.043,rng()>.45?'#473a32':'#392e2c',.006);
       x+=w;
     }
   });
@@ -149,41 +155,14 @@ export function buildRoom(images,seed) {
   box(laptop,0,.046,.594,.159,.014,.007,'#765649',.003);
 
   // Inset the palm rest a little to keep the front edge visible at desk distance.
+  laptopDetails(laptop,rows,{box,face,cylinder});
   const base=group(laptop,0,0,0);
   for(const part of [...laptop.children]){
     if(part!==base && part.position.y<.1)base.add(part);
   }
   base.scale.z=.937;
-  const mug=group(scene,-.62,0,.14);
-  cylinder(mug,0,.009,0,.101,.102,.018,'#926037',28,speckle());
-  cylinder(mug,0,.106,0,.079,.075,.177,'#e3d4be',22);
-  cylinder(mug,0,.195,0,.073,.073,.003,'#4e2417',22);
-  mesh(mug,new T.TorusGeometry(.076,.005,6,22),'#ffe3bc',0,.196,0).rotation.x=Math.PI/2;
-  mesh(mug,new T.TorusGeometry(.056,.012,7,16),'#e6d6be',-.078,.107,0).scale.set(.89,1.15,1);
-  const decal=mesh(mug,new T.CylinderGeometry(.0787,.0767,.104,16,1,true,-.73,1.46),'#fff4e3',0,.107,0,label('nasa'));
-  decal.material.alphaTest=.4;
-  decal.rotation.y=.22;
-
-  const plant=group(scene,-.87,0,-.10);
-  cylinder(plant,0,.102,0,.119,.094,.204,'#bda184',14,speckle());
-  cylinder(plant,0,.206,0,.121,.121,.018,'#bda184',14,speckle());
-  cylinder(plant,0,.216,0,.113,.113,.004,'#382219',14);
-  for(let i=0;i<31;i++){
-    const a=i*2.39996, r=.035+.155*Math.sqrt(i/31),y=.51-.16*i/31+rng()*.055;
-    const x=Math.cos(a)*r,z=Math.sin(a)*r;
-    rod(plant,[x*.14,.212,z*.14],[x,y,z],.0036,'#596021',5);
-    const leaf=group(plant,x,y,z);
-    leaf.rotation.order='YXZ';leaf.rotation.y=Math.PI/2-a;
-    leaf.rotation.x=.21+rng()*.78;leaf.rotation.z=(rng()-.5)*.48;
-    const w=.053+rng()*.03,l=.139+rng()*.059;
-    const v=[[0,0,0],[-w*.67,.005,.012],[-w,-.012,l*.33],[-w*.69,-.044,l*.71],[0,-.112,l],
-      [w*.69,-.044,l*.71],[w,-.012,l*.33],[w*.67,.005,.012],[0,.019,l*.31],[0,-.015,l*.68]];
-    const g=geo(v,[0,1,8,1,2,8,2,9,8,2,3,9,3,4,9,0,8,7,7,8,6,6,8,9,6,9,5,5,9,4]).toNonIndexed();
-    g.computeVertexNormals();
-    mesh(leaf,g,['#838531','#747b27','#5d712d','#919139','#496026'][i%5],0,0,0);
-    rod(leaf,v[0],v[8],.0016,'#b4ae55',4);rod(leaf,v[8],v[9],.001,'#a79e4f',4);
-  }
-
+  const {plant,mug}=addBotanics(scene,{group,mesh,box,face,cylinder,rod,geo});
+  const shadowFrame=frameShadow(scene,{face});
   const frame=group(scene,.67,.113,.074);
   frame.rotation.y=-.22;frame.rotation.x=-.115;
   box(frame,0,0,0,.258,.194,.022,'#58301f',.001);
@@ -204,38 +183,16 @@ export function buildRoom(images,seed) {
   glass.material.transparent=true;
   face(frame,.065,-.071,.021,.093,.096,label('note')).rotation.z=.085;
 
-  const stand=group(scene,0,0,0);
-  const bronze='#98562b',brass='#b37943';
-  cylinder(stand,.918,.018,-.088,.124,.129,.036,bronze,24);
-  cylinder(stand,.918,.039,-.088,.096,.121,.013,brass,24);
-  const arm=[[.918,.045,-.088],[.918,.132,-.088],[1.035,.342,-.109],[.868,.464,-.086]];
-  arm.forEach((point,i)=>{
-    if(i)rod(stand,arm[i-1],point,.018,bronze);
-    const [x,y,z]=point;
-    rod(stand,[x,y,z-.029],[x,y,z+.029],.035,bronze,12);
-    rod(stand,[x,y,z+.03],[x,y,z+.036],.022,brass,12);
-  });
-  const lamp=group(stand,.739,.501,-.086);lamp.rotation.z=-.256;
-  const shade=box(lamp,0,0,0,.31,.069,.086,bronze,.03);
-  const bulb=face(lamp,0,-.024,.041,.259,.025,null,'#fff4aa');
-  bulb.rotation.x=.39;
-  const glow=face(lamp,0,-.032,.055,.49,.195,paint(256,96,c=>poolGlow(c)));
-  Object.assign(glow.material,{transparent:true,blending:T.AdditiveBlending,depthWrite:false});
-  function poolGlow(c){
-    c.save();c.scale(1,.375);
-    const g=c.createRadialGradient(128,128,0,128,128,128);
-    g.addColorStop(0,'#ffad4caa');g.addColorStop(.46,'#fe852249');g.addColorStop(1,'#ff770000');
-    c.fillStyle=g;c.fillRect(0,0,256,256);c.restore();
-  }
+  const {stand,shade,glow,bulb,inside}=addLamp(scene,{group,box,cylinder,rod,mesh,face});
   bakeLight(scene);
   // Batch static colored details per prop while retaining independent picking and transforms.
-  for(const prop of [laptop,plant,mug])batchSolids(prop);
+  for(const prop of [laptop,plant,mug,stand,props.body,props.clock])batchSolids(prop);
   const warm=[backdrop.material.map,desk.material.map];
   let dim;
   const tints=new Map();
   scene.traverse(m=>{
-    if(m.isMesh && m!==bulb && m!==glow &&
-      (m.material.vertexColors || m.parent===scene || m.parent===frame || m.name.startsWith('Print '))){
+    if(m.isMesh && m!==bulb && m!==glow && m!==inside &&
+      (m.material.vertexColors || m.parent===scene || m.parent===frame || m.name.startsWith('Print ') || m===shade || m.name==='Tape' || m.name==='Key legends' || m.name==='Palm rest')){
       tints.set(m.material,m.material.color.clone());
     }
   });
@@ -243,14 +200,15 @@ export function buildRoom(images,seed) {
     if(!on && !dim)dim=[wall(false),walnut(false)];
     [backdrop.material.map,desk.material.map]=on?warm:dim;
     glow.visible=on;
-    bulb.material.color.set(on?'#fff4aa':'#816c61');
+    bulb.material.color.set(on?'#fff4c0':'#635044');
+    inside.material.color.set(on?'#ffffff':'#845f4b');
     const dusk=new T.Color('#7d91aa');
     for(const [material,tint] of tints){
       material.color.copy(tint);
       if(!on)material.color.multiply(dusk);
     }
   }
-  scene.userData.desk={...props,frame,stand,shade,setLight,mug,plant};
+  scene.userData.desk={...props,frame,stand,shade,setLight,mug,plant,shadowFrame};
   scene.updateMatrixWorld(true);
   return scene;
 }
@@ -260,18 +218,32 @@ function bakeLight(scene){
   scene.updateMatrixWorld(true);
   const p=new T.Vector3(),normal=new T.Vector3(),key=new T.Vector3(),lamp=new T.Vector3(.74,.47,-.055);
   const fill=new T.Vector3(-.65,.9,.64).normalize();
+  const laptop=scene.getObjectByName('Laptop');
+  const half=new T.Vector3();
   scene.traverse(m=>{
     if(!m.isMesh||!m.material.vertexColors)return;
+    const isCase=m.parent===laptop||m.parent.parent===laptop;
     const {position,normal:n}=m.geometry.attributes,colors=new Float32Array(position.count*3);
     const matrix=new T.Matrix3().getNormalMatrix(m.matrixWorld);
     for(let i=0;i<position.count;i++){
       p.fromBufferAttribute(position,i).applyMatrix4(m.matrixWorld);
       normal.fromBufferAttribute(n,i).applyNormalMatrix(matrix);
       key.subVectors(lamp,p);
-      const attenuation=.64+key.lengthSq()*3.6;
+      const attenuation=.33+key.lengthSq()*2.65;
       const strength=Math.max(0,normal.dot(key.normalize()))/attenuation;
-      const base=.235+.39*Math.max(0,normal.dot(fill))+.09*normal.y;
-      colors.set([base+strength*1.42,base*.83+strength*.79,base*.75+strength*.36],3*i);
+      const spec=Math.pow(Math.max(0,normal.dot(half.set(-p.x,.49-p.y,2.25-p.z).normalize().add(key).normalize())),34);
+      const polish=spec*.64/attenuation;
+      const exposure=isCase ? .67+.41*(p.x+.5):1;
+      const diffuse=Math.max(0,normal.dot(fill));
+      const bounce=Math.max(0,normal.z);
+      const contact=.64+.36*T.MathUtils.smoothstep(p.y,0,.078);
+      const base=exposure*contact*(.135+.45*diffuse+.12*bounce+.085*normal.y);
+      // Warm grazing highlights and a cool secondary reflection from the screen.
+      const sheen=Math.pow(Math.max(0,normal.x*-.52+normal.y*.58+normal.z*.625),19);
+      const screen=Math.max(0,1-Math.abs(p.x)*1.86)*Math.max(0,1-Math.abs(p.z)*2.45)*Math.max(0,normal.y);
+      const rim=polish+.52*sheen+.46*Math.pow(Math.max(0,normal.y*.72+normal.x*.52+normal.z*.45),11);
+      colors.set([base+strength*1.65+rim,base*.90+strength*1.08+rim*.75+screen*.95,
+        base*.84+strength*.65+rim*.48+screen*.91],3*i);
     }
     m.geometry.setAttribute('color',new T.BufferAttribute(colors,3));
   });
