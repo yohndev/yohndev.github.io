@@ -72,6 +72,31 @@ export function addHardware({item,print,tools}){
   }
 }
 
+// Defocus just the printed insert once at load time. The bands follow the
+// slant of the source photo, before print() corrects its perspective.
+function badgePrint(source){
+  if(!source?.width || !source.height)return null;
+  const {width,height}=source;
+  const soft=paint(Math.ceil(width/9),Math.ceil(height/9),(c,w,h)=>{
+    c.imageSmoothingQuality='high';
+    c.drawImage(source,0,0,w,h);
+  });
+  const result=paint(width,height,(c,w,h)=>{
+    c.drawImage(source,0,0);
+    const mask=c.createLinearGradient(0,0,h*.15,h);
+    for(const [stop,alpha] of [[0,0],[.27,0],[.3,1],[.408,1],[.435,0],
+      [.616,0],[.636,1],[.722,1],[.756,0],[.963,0],[.985,1],[1,1]]){
+      mask.addColorStop(stop,'rgba(0,0,0,'+alpha+')');
+    }
+    c.globalCompositeOperation='destination-out';
+    c.fillStyle=mask;c.fillRect(0,0,w,h);
+    c.globalCompositeOperation='destination-over';
+    c.drawImage(soft.image,0,0,w,h);
+  });
+  soft.dispose();
+  return result;
+}
+
 export function addBadge({scene,item,print,tools}){
   const {box,rod,face}=tools;
   const x=shelf.right-.022,z=shelf.front+.038;
@@ -101,6 +126,8 @@ export function addBadge({scene,item,print,tools}){
   box(p,0,-.189,.009,.462,.594,.006,'#142e60');
   const card=print(p,5,.461,.59,.013,[[.033,.275],[.785,.181],[.97,.967],[.087,.991]]);
   card.position.y=-.19;
+  const insert=badgePrint(card.material.map?.image);
+  if(insert)card.material.map=insert;
   for(const s of [-1,1]){
     box(p,s*.24,-.15,.011,.005,.68,.005,'#889bb9');
     rod(p,[s*.162,.16,.006],[s*.162,.16,.012],.016,'#c3cee0',16);
