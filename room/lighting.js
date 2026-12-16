@@ -32,9 +32,9 @@ export function bakeLight(scene){
       // The teal panel illuminates the keys and the inward faces of nearby props.
       const screen=Math.max(0,1-Math.abs(p.z)*2.6)*Math.max(0,1-Math.abs(p.x)*1.42)*
         (.58*up+.22*Math.max(0,-n.z)+.12*Math.max(0,-n.x*Math.sign(p.x)));
-      const r=ambient*.60+screen*.055;
+      const r=ambient*.585+screen*.055;
       const g=ambient*.738+screen*.51;
-      const b=ambient*.95+screen*.47;
+      const b=ambient*.995+screen*.47;
       dim.setXYZ(i,r,g,b);
 
       // The hood shades the upper wall. Soft cutoffs and a broad secondary
@@ -45,7 +45,7 @@ export function bakeLight(scene){
       const reflected=(.35+.65*Math.max(0,-n.y))/
         (1+2.45*poolDistance+7.1*p.y*p.y);
       const spill=visibility*(.145+.084*front+.16*sideLight+.09*up+.44*reflected);
-      lit.setXYZ(i,r+spill+direct*1.69,g+spill*.66+direct*1.02,b+spill*.35+direct*.53);
+      lit.setXYZ(i,r+spill+direct*1.73,g+spill*.66+direct*1.02,b+spill*.35+direct*.51);
     }
     mesh.geometry.setAttribute('color',lit);
     mesh.geometry.setAttribute('lampOff',dim);

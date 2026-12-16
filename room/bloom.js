@@ -75,7 +75,7 @@ const composite = `
                + texture2D(wide, coord).rgb * 0.28
                + texture2D(veil, coord).rgb * 0.24
                + texture2D(halo, coord).rgb * 0.14;
-    vec3 film = original + light * (1.0 - 0.86 * min(original, 1.0));
+    vec3 film = original + 1.10 * light * (1.0 - 0.86 * min(original, 1.0));
     // Unit slope at the shoulder; preserve the scene's midtones.
     vec3 excess = max(film - 0.85, 0.0);
     film = min(film, 0.85) + 0.15 * (1.0 - exp(-excess / 0.15));

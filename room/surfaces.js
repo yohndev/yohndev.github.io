@@ -226,7 +226,7 @@ export function speckle(){
 export function idleScreen(){
   return paint(1080,648,(c,w,h)=>{
     const gradient=c.createRadialGradient(675,210,0,675,210,780);
-    gradient.addColorStop(0,'#116c66');gradient.addColorStop(1,'#075653');
+    gradient.addColorStop(0,'#10756e');gradient.addColorStop(1,'#045b58');
     c.fillStyle=gradient;c.fillRect(0,0,w,h);
     c.fillStyle='#ddd7bb';c.fillRect(96,26,54,44);c.fillRect(116,69,14,7);c.fillRect(92,76,62,7);
     c.fillStyle='#123b3d';c.fillRect(102,32,42,31);
