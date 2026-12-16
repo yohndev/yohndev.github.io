@@ -57,11 +57,11 @@ export function wall(lit=true) {
     wash.addColorStop(0,'#50352f');wash.addColorStop(.68,'#865a42');
     wash.addColorStop(1,'#774b35');
     c.fillStyle=wash;c.fillRect(0,0,w,h);
-    pool(c,730,812,440,350,'#d0a47868');
-    pool(c,615,870,230,260,'#2d221e91');
+    pool(c,694,710,498,403,'#809db54a');
+    pool(c,612,886,239,265,'#211b2199');
     if(lit){
       // Amber spill and a smaller diffuse highlight below the shade.
-      pool(c,1325,827,600,465,'#efab6abd');
+      pool(c,1319,829,559,424,'#f0ac69b6');
       pool(c,1390,900,325,263,'#ffbe74c9');
       pool(c,1388,911,173,140,'#ffe2a59c');
     }
@@ -110,15 +110,23 @@ export function walnut(lit=true) {
     // The texture covers z = -.42 to 1.58. Its visible front edge is at .935.
     c.save();c.translate(w/2,269);c.scale(640,640);
     pool(c,-.76,.07,.73,.81,'#321c14a0');
-    pool(c,-.52,.45,.40,.55,'#61a39438');
+    pool(c,-.52,.35,.47,.64,'#66abaa48');
     if(lit){
       pool(c,.72,.05,.85,.83,'#ea8843c4');
-      pool(c,.735,.165,.464,.635,'#ffba6ad6');
-      pool(c,.724,.28,.216,.57,'#ffdda292',.09);
-      pool(c,.765,.09,.192,.23,'#fff1beaa');
+      pool(c,.735,.165,.465,.635,'#ffc57dd6');
+      pool(c,.724,.28,.216,.57,'#ffe9b4a3',.09);
+      pool(c,.765,.09,.192,.23,'#fff6d1bc');
       // Light grazes the varnish beside the clock and spreads toward the front.
       pool(c,.778,.525,.086,.48,'#ffdd9971',-.06);
       pool(c,.744,.8,.39,.36,'#ed935235');
+    }
+    // Short directional shadow behind the hinge, then a much softer wedge
+    // farther from the feet. The cool screen still reaches the near-left edge.
+    pool(c,.025,-.015,.84,.16,'#2a18167d');
+    if(lit){
+      pool(c,-.37,.125,.63,.25,'#27131974',-.17);
+      pool(c,-.503,.391,.178,.42,'#2515107e',.18);
+      pool(c,.642,.672,.117,.177,'#471d1270',.28);
     }
     pool(c,-.697,.542,.056,.14,'#54d2f324',.12);
     pool(c,.616,.686,.126,.126,'#ff70342b',.24);
@@ -144,7 +152,7 @@ export function walnut(lit=true) {
     for(const [x,z,rx,rz,turn] of [[-.87,-.10,.134,.123,0],[-.62,.14,.109,.108,0],
       [.918,-.088,.131,.128,0],[-.702,.43,.078,.062,-.32],[.639,.558,.126,.061,.32]]){
       const a=Math.atan2(z+.086,x-.74);
-      if(lit)pool(c,x+.093*Math.cos(a),z+.093*Math.sin(a),rx*2.16,rz*1.24,'#29150eb6',a);
+      if(lit)pool(c,x+.076*Math.cos(a),z+.076*Math.sin(a),rx*1.93,rz*1.40,'#25130fbb',a);
       pool(c,x,z,rx*1.66,rz*1.65,'#1d0e0cc5',turn);
       pool(c,x,z,rx*1.27,rz*1.28,'#100708ed',turn);
       pool(c,x,z,rx*1.04,rz*1.04,'#12090a',turn);

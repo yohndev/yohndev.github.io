@@ -1,0 +1,115 @@
+import {BufferGeometry,Color,DoubleSide,Float32BufferAttribute,Matrix3,MathUtils,Mesh,MeshBasicMaterial,Vector3} from './vendor/three.core.min.js';
+
+const smooth=MathUtils.smoothstep;
+const lamp=new Vector3(.721,.438,-.067);
+const windowFill=new Vector3(-.68,.64,.36).normalize();
+
+// Two diffuse bakes let the warm key switch off without dimming the monitor,
+// cooler light from the left, or the small reflections from the LEDs.
+export function bakeLight(scene){
+  scene.updateMatrixWorld(true);
+  const p=new Vector3(),n=new Vector3(),key=new Vector3();
+  scene.traverse(mesh=>{
+    if(!mesh.isMesh||!mesh.material.vertexColors||mesh.name.startsWith('Print '))return;
+    const {position,normal}=mesh.geometry.attributes;
+    const lit=new Float32BufferAttribute(position.count*3,3);
+    const dim=new Float32BufferAttribute(position.count*3,3);
+    const matrix=new Matrix3().getNormalMatrix(mesh.matrixWorld);
+    for(let i=0;i<position.count;i++){
+      p.fromBufferAttribute(position,i).applyMatrix4(mesh.matrixWorld);
+      n.fromBufferAttribute(normal,i).applyNormalMatrix(matrix);
+      key.subVectors(lamp,p);
+      const distanceSq=key.lengthSq();
+      key.normalize();
+      const up=Math.max(n.y,0),front=Math.max(n.z,0);
+      const sideLight=Math.max(0,n.dot(windowFill));
+      const contact=.51+.49*smooth(p.y,-.012,.085);
+      const visibility=contact*(.79+.21*smooth(p.z,-.17,.24));
+      const ambient=visibility*(.119+.355*sideLight+.148*front+.104*up);
+      // The teal panel illuminates the keys and the inward faces of nearby props.
+      const screen=Math.max(0,1-Math.abs(p.z)*2.6)*Math.max(0,1-Math.abs(p.x)*1.42)*
+        (.58*up+.22*Math.max(0,-n.z)+.12*Math.max(0,-n.x*Math.sign(p.x)));
+      const r=ambient*.60+screen*.055;
+      const g=ambient*.738+screen*.51;
+      const b=ambient*.95+screen*.47;
+      dim.setXYZ(i,r,g,b);
+
+      // The hood shades the upper wall. Soft cutoffs and a broad secondary
+      // source on the walnut keep the undersides warm without flattening them.
+      const down=.30+.70*smooth(key.y,-.15,.53);
+      const direct=down*Math.max(0,(n.dot(key)+.105)/1.105)/(.29+2.23*distanceSq);
+      const poolDistance=(p.x-.72)**2+(p.z-.20)**2;
+      const reflected=(.35+.65*Math.max(0,-n.y))/
+        (1+2.45*poolDistance+7.1*p.y*p.y);
+      const spill=visibility*(.145+.084*front+.16*sideLight+.09*up+.44*reflected);
+      lit.setXYZ(i,r+spill+direct*1.69,g+spill*.66+direct*1.02,b+spill*.35+direct*.53);
+    }
+    mesh.geometry.setAttribute('color',lit);
+    mesh.geometry.setAttribute('lampOff',dim);
+  });
+}
+
+// Merge by surface finish so each draw retains the correct specular response.
+export function batchSolids(prop){
+  const groups=new Map(), inverse=prop.matrixWorld.clone().invert();
+  prop.traverse(mesh=>{
+    if(!mesh.isMesh||mesh.material.map||!mesh.material.vertexColors)return;
+    const finish=mesh.userData.finish||'matte';
+    if(!groups.has(finish))groups.set(finish,[]);
+    groups.get(finish).push(mesh);
+  });
+  const point=new Vector3(),n=new Vector3();
+  for(const [finish,solids] of groups){
+    const positions=[],normals=[],indices=[],warm=[],cool=[];
+    for(const mesh of solids){
+      const transform=inverse.clone().multiply(mesh.matrixWorld);
+      const normalMatrix=new Matrix3().getNormalMatrix(transform);
+      const {position,normal,color,lampOff}=mesh.geometry.attributes;
+      const tint=mesh.material.color,offset=positions.length/3;
+      for(let i=0;i<position.count;i++){
+        point.fromBufferAttribute(position,i).applyMatrix4(transform);
+        n.fromBufferAttribute(normal,i).applyNormalMatrix(normalMatrix);
+        positions.push(point.x,point.y,point.z);
+        normals.push(n.x,n.y,n.z);
+        warm.push(color.getX(i)*tint.r,color.getY(i)*tint.g,color.getZ(i)*tint.b);
+        cool.push(lampOff.getX(i)*tint.r,lampOff.getY(i)*tint.g,lampOff.getZ(i)*tint.b);
+      }
+      const index=mesh.geometry.index;
+      for(let i=0;i<(index?index.count:position.count);i++)indices.push(offset+(index?index.getX(i):i));
+      mesh.removeFromParent();mesh.geometry.dispose();
+    }
+    const geometry=new BufferGeometry();
+    geometry.setAttribute('position',new Float32BufferAttribute(positions,3));
+    geometry.setAttribute('normal',new Float32BufferAttribute(normals,3));
+    geometry.setAttribute('color',new Float32BufferAttribute(warm,3));
+    geometry.setAttribute('lampOff',new Float32BufferAttribute(cool,3));
+    geometry.setIndex(indices);
+    const batch=new Mesh(geometry,new MeshBasicMaterial({side:DoubleSide,vertexColors:true}));
+    batch.userData.finish=finish;
+    prop.add(batch);
+  }
+}
+
+export function lightSwitch(scene,frame,shade){
+  const bakes=[],surfaces=new Map();
+  const cool=new Color('#899ab3');
+  scene.traverse(m=>{
+    if(!m.isMesh)return;
+    const {color,lampOff}=m.geometry.attributes;
+    if(lampOff){
+      bakes.push({geometry:m.geometry,color,lampOff});
+      return;
+    }
+    if(m.parent===scene||m.parent===frame||m.name.startsWith('Print ')||m===shade||
+      m.name==='Tape'||m.name==='Key legends'||m.name==='Palm rest'){
+      surfaces.set(m.material,m.material.color.clone());
+    }
+  });
+  return on=>{
+    for(const {geometry,color,lampOff} of bakes)geometry.setAttribute('color',on?color:lampOff);
+    for(const [material,original] of surfaces){
+      material.color.copy(original);
+      if(!on)material.color.multiply(cool);
+    }
+  };
+}

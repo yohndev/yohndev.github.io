@@ -1,3 +1,5 @@
+import {applyReflections} from './reflections.js';
+import {bakeLight,batchSolids,lightSwitch} from './lighting.js';
 import {addBotanics} from './botanics.js';
 import {addLamp} from './lamp.js';
 import {frameShadow,laptopDetails} from './details.js';
@@ -103,6 +105,7 @@ export function buildRoom(images,seed) {
     c.fillStyle=g;c.fillRect(0,0,4,128);
   }));
   desk.rotation.x=-Math.PI/2;
+  desk.userData.finish='wood';
   const props=addProps(scene,{group,box,mesh,cylinder,face});
   // A soft alpha shadow follows each print independently of the wall texture.
   const shadow=paint(128,128,c=>{
@@ -116,7 +119,26 @@ export function buildRoom(images,seed) {
     p.rotation.z=angle;
     const s=face(p,-.008,-.013,-.002,width*1.17,h*1.17,shadow);
     Object.assign(s.material,{transparent:true,opacity:.62,depthWrite:false});
-    const paper=face(p,0,0,0,width,h,map,['#debfab','#e8c5b6','#f2d7ba','#edccb7','#ebcba8','#f1d6b8','#ebc29e'][i]);
+    // A loose paper edge catches a sliver of light. Keep taped corners flush
+    // and all four UV corners intact, including the full title on each print.
+    const sheet=new T.PlaneGeometry(width,h,18,16);
+    const {position,uv}=sheet.attributes;
+    const grain=new T.Float32BufferAttribute(position.count*3,3);
+    const free=i%2?1:-1;
+    for(let j=0;j<position.count;j++){
+      const u=uv.getX(j),v=uv.getY(j);
+      const side=free>0?u:1-u;
+      const curl=Math.pow(side,6)*Math.pow(1-v,4);
+      const wave=Math.sin(7*u+i)*Math.sin(Math.PI*v);
+      const bent=(i===0||i===6)?0:curl;
+      position.setZ(j,.006*bent+.00085*wave);
+      const shade=1-.24*bent+.045*wave;
+      grain.setXYZ(j,shade,shade,shade);
+    }
+    sheet.computeVertexNormals();
+    sheet.setAttribute('color',grain);
+    const paper=mesh(p,sheet,['#debfab','#e8c5b6','#f2d7ba','#edccb7','#ebcba8','#f1d6b8','#ebc29e'][i],0,0,0,map,false);
+    paper.material.vertexColors=true;
     paper.name='Print '+file;
     if(i!==3){
       const side=i%2?1:-1;
@@ -161,6 +183,12 @@ export function buildRoom(images,seed) {
     if(part!==base && part.position.y<.1)base.add(part);
   }
   base.scale.z=.937;
+  laptop.traverse(m=>{
+    if(!m.isMesh||m.userData.finish)return;
+    if(m.name==='Palm rest'||m.material.color.getHex()===0xaf9279||m.geometry.type==='CylinderGeometry'){
+      m.userData.finish='metal';
+    }else if(m.material.vertexColors)m.userData.finish='plastic';
+  });
   const {plant,mug}=addBotanics(scene,{group,mesh,box,face,cylinder,rod,geo});
   const shadowFrame=frameShadow(scene,{face});
   const frame=group(scene,.67,.113,.074);
@@ -181,97 +209,29 @@ export function buildRoom(images,seed) {
     c.fillStyle=g;c.fillRect(0,0,128,128);
   }));
   glass.material.transparent=true;
+  glass.userData.finish='glass';
   face(frame,.065,-.071,.021,.093,.096,label('note')).rotation.z=.085;
 
   const {stand,shade,glow,bulb,inside}=addLamp(scene,{group,box,cylinder,rod,mesh,face});
   bakeLight(scene);
   // Batch static colored details per prop while retaining independent picking and transforms.
   for(const prop of [laptop,plant,mug,stand,props.body,props.clock])batchSolids(prop);
+  const setReflections=applyReflections(scene);
+  const setDiffuse=lightSwitch(scene,frame,shade);
   const warm=[backdrop.material.map,desk.material.map];
   let dim;
-  const tints=new Map();
-  scene.traverse(m=>{
-    if(m.isMesh && m!==bulb && m!==glow && m!==inside &&
-      (m.material.vertexColors || m.parent===scene || m.parent===frame || m.name.startsWith('Print ') || m===shade || m.name==='Tape' || m.name==='Key legends' || m.name==='Palm rest')){
-      tints.set(m.material,m.material.color.clone());
-    }
-  });
   function setLight(on){
     if(!on && !dim)dim=[wall(false),walnut(false)];
     [backdrop.material.map,desk.material.map]=on?warm:dim;
     glow.visible=on;
-    bulb.material.color.set(on?'#fff4c0':'#635044');
+    // Let the bulb drive the wide halo, even when the shade itself stays copper.
+    bulb.material.color.set(on?'#fff4c0':'#635044').multiplyScalar(on?2.45:1);
     inside.material.color.set(on?'#ffffff':'#845f4b');
-    const dusk=new T.Color('#7d91aa');
-    for(const [material,tint] of tints){
-      material.color.copy(tint);
-      if(!on)material.color.multiply(dusk);
-    }
+    setDiffuse(on);
+    setReflections(on);
   }
+  setLight(true);
   scene.userData.desk={...props,frame,stand,shade,setLight,mug,plant,shadowFrame};
   scene.updateMatrixWorld(true);
   return scene;
-}
-
-// Fixed warm key plus broad fill. Bake the diffuse response once, preserving faceted highlights.
-function bakeLight(scene){
-  scene.updateMatrixWorld(true);
-  const p=new T.Vector3(),normal=new T.Vector3(),key=new T.Vector3(),lamp=new T.Vector3(.74,.47,-.055);
-  const fill=new T.Vector3(-.65,.9,.64).normalize();
-  const laptop=scene.getObjectByName('Laptop');
-  const half=new T.Vector3();
-  scene.traverse(m=>{
-    if(!m.isMesh||!m.material.vertexColors)return;
-    const isCase=m.parent===laptop||m.parent.parent===laptop;
-    const {position,normal:n}=m.geometry.attributes,colors=new Float32Array(position.count*3);
-    const matrix=new T.Matrix3().getNormalMatrix(m.matrixWorld);
-    for(let i=0;i<position.count;i++){
-      p.fromBufferAttribute(position,i).applyMatrix4(m.matrixWorld);
-      normal.fromBufferAttribute(n,i).applyNormalMatrix(matrix);
-      key.subVectors(lamp,p);
-      const attenuation=.33+key.lengthSq()*2.65;
-      const strength=Math.max(0,normal.dot(key.normalize()))/attenuation;
-      const spec=Math.pow(Math.max(0,normal.dot(half.set(-p.x,.49-p.y,2.25-p.z).normalize().add(key).normalize())),34);
-      const polish=spec*.64/attenuation;
-      const exposure=isCase ? .67+.41*(p.x+.5):1;
-      const diffuse=Math.max(0,normal.dot(fill));
-      const bounce=Math.max(0,normal.z);
-      const contact=.64+.36*T.MathUtils.smoothstep(p.y,0,.078);
-      const base=exposure*contact*(.135+.45*diffuse+.12*bounce+.085*normal.y);
-      // Warm grazing highlights and a cool secondary reflection from the screen.
-      const sheen=Math.pow(Math.max(0,normal.x*-.52+normal.y*.58+normal.z*.625),19);
-      const screen=Math.max(0,1-Math.abs(p.x)*1.86)*Math.max(0,1-Math.abs(p.z)*2.45)*Math.max(0,normal.y);
-      const rim=polish+.52*sheen+.46*Math.pow(Math.max(0,normal.y*.72+normal.x*.52+normal.z*.45),11);
-      colors.set([base+strength*1.65+rim,base*.90+strength*1.08+rim*.75+screen*.95,
-        base*.84+strength*.65+rim*.48+screen*.91],3*i);
-    }
-    m.geometry.setAttribute('color',new T.BufferAttribute(colors,3));
-  });
-}
-
-
-function batchSolids(prop){
-  const solids=[],positions=[],colors=[],indices=[];
-  const inverse=prop.matrixWorld.clone().invert();
-  const point=new T.Vector3();
-  prop.traverse(m=>{
-    if(!m.isMesh||m.material.map||!m.material.vertexColors)return;
-    solids.push(m);
-    const transform=new T.Matrix4().multiplyMatrices(inverse,m.matrixWorld);
-    const {position,color}=m.geometry.attributes;
-    const tint=m.material.color,offset=positions.length/3;
-    for(let i=0;i<position.count;i++){
-      point.fromBufferAttribute(position,i).applyMatrix4(transform);
-      positions.push(point.x,point.y,point.z);
-      colors.push(color.getX(i)*tint.r,color.getY(i)*tint.g,color.getZ(i)*tint.b);
-    }
-    const index=m.geometry.index;
-    for(let i=0;i<(index?index.count:position.count);i++)indices.push(offset+(index?index.getX(i):i));
-  });
-  const geometry=new T.BufferGeometry();
-  geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3));
-  geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3));
-  geometry.setIndex(indices);
-  for(const m of solids){m.removeFromParent();m.geometry.dispose();}
-  prop.add(new T.Mesh(geometry,new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true})));
 }
