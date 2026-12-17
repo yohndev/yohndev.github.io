@@ -22,8 +22,8 @@ const extract = `
     float peak = max(c.r, max(c.g,c.b));
     // Catch the softer pool of reflected lamp light without lifting blacks.
     float highlight = smoothstep(0.63, 0.95, mix(luma, peak, 0.57));
-    float spill = smoothstep(0.22, 0.68, luma);
-    return c * (0.82 * highlight + 0.18 * spill) * (2.8 / max(2.8, peak));
+    float spill = smoothstep(0.26, 0.72, luma);
+    return c * (0.88 * highlight + 0.12 * spill) * (2.5 / max(2.5, peak));
   }
   void main(){
     vec3 sum = bright(vec2(-1.,-1.)) + bright(vec2(1.,-1.))
@@ -56,7 +56,7 @@ const composite = `
     // Subpixel dispersion grows towards the corners and vanishes at center.
     vec2 radial = coord * 2.0 - 1.0;
     float falloff = min(dot(radial, radial), 1.0);
-    vec2 fringe = pixel * radial * (0.26 * falloff);
+    vec2 fringe = pixel * radial * (0.18 * falloff);
     vec3 sharp = vec3(texture2D(baseImage, coord + fringe).r,
                       texture2D(baseImage, coord).g,
                       texture2D(baseImage, coord - fringe).b);
@@ -65,20 +65,21 @@ const composite = `
               + texture2D(baseImage, coord - d).rgb
               + texture2D(baseImage, coord + vec2(d.x,-d.y)).rgb
               + texture2D(baseImage, coord + vec2(-d.x,d.y)).rgb;
-    return mix(sharp, soft * 0.25, 0.20 + 0.20 * falloff);
+    return mix(sharp, soft * 0.25, 0.19 + 0.25 * falloff);
   }
   void main(){
     vec3 original = lens();
-    vec3 light = texture2D(tight, coord).rgb * 0.10
-               + texture2D(nearGlow, coord).rgb * 0.15
-               + texture2D(mediumGlow, coord).rgb * 0.22
-               + texture2D(wide, coord).rgb * 0.28
-               + texture2D(veil, coord).rgb * 0.24
-               + texture2D(halo, coord).rgb * 0.14;
-    vec3 film = original + 1.10 * light * (1.0 - 0.86 * min(original, 1.0));
+    // Concentrate diffusion near the emitter so the shadows keep their depth.
+    vec3 light = texture2D(tight, coord).rgb * 0.13
+               + texture2D(nearGlow, coord).rgb * 0.19
+               + texture2D(mediumGlow, coord).rgb * 0.25
+               + texture2D(wide, coord).rgb * 0.26
+               + texture2D(veil, coord).rgb * 0.19
+               + texture2D(halo, coord).rgb * 0.11;
+    vec3 film = original + light * (1.0 - 0.88 * min(original, 1.0));
     // Unit slope at the shoulder; preserve the scene's midtones.
-    vec3 excess = max(film - 0.85, 0.0);
-    film = min(film, 0.85) + 0.15 * (1.0 - exp(-excess / 0.15));
+    vec3 excess = max(film - 0.78, 0.0);
+    film = min(film, 0.78) + 0.22 * (1.0 - exp(-excess / 0.22));
     gl_FragColor = vec4(film, 1.0);
     #include <colorspace_fragment>
   }`;

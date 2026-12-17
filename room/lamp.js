@@ -53,7 +53,7 @@ export function addLamp(scene,{group,box,cylinder,rod,mesh,face}){
   shade.userData.finish='copper';
   const reflector=paint(128,128,(c,w,h)=>{
     const g=c.createLinearGradient(0,0,0,h);
-    g.addColorStop(0,'#ffefac');g.addColorStop(.63,'#ffc182');g.addColorStop(1,'#cb7748');
+    g.addColorStop(0,'#fff0cf');g.addColorStop(.63,'#f6af81');g.addColorStop(1,'#bd684a');
     c.fillStyle=g;c.fillRect(0,0,w,h);
   });
   const inside=mesh(head,shade.geometry,'#ffffff',0,0,0,reflector,false);
@@ -64,7 +64,11 @@ export function addLamp(scene,{group,box,cylinder,rod,mesh,face}){
   const glow=face(stand,.713,.43,.096,.76,.56,paint(384,256,(c,w,h)=>{
     c.scale(w,h);
     const g=c.createRadialGradient(.5,.5,0,.5,.5,.5);
-    g.addColorStop(0,'#fff0c468');g.addColorStop(.18,'#ffb47537');g.addColorStop(.54,'#ff9c4811');g.addColorStop(1,'#ff751000');
+    g.addColorStop(0,'#fff2d955');
+    g.addColorStop(.17,'#ffce9830');
+    g.addColorStop(.42,'#ffad720f');
+    g.addColorStop(.72,'#ff9d6404');
+    g.addColorStop(1,'#ff975d00');
     c.fillStyle=g;c.fillRect(0,0,1,1);
   }));
   Object.assign(glow.material,{transparent:true,blending:AdditiveBlending,depthWrite:false});
