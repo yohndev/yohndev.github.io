@@ -5,8 +5,11 @@ const smooth=MathUtils.smoothstep;
 const lamp=new Vector3(...bulbPosition);
 const windowFill=new Vector3(-.68,.64,.36).normalize();
 
-// Bake both light states before batching. A broad amber source rakes across
-// the left side while the lamp is on. The monitor and LEDs carry the dark scene.
+// Both bakes share the same dusk exposure. Only the nearby pool is switched.
+function lampWeight(distanceSq){
+  return 1-smooth(Math.sqrt(distanceSq),.45,1.15);
+}
+
 export function bakeLight(scene){
   scene.updateMatrixWorld(true);
   const p=new Vector3(),n=new Vector3(),key=new Vector3();
@@ -28,7 +31,7 @@ export function bakeLight(scene){
       key.normalize();
       const up=Math.max(n.y,0),front=Math.max(n.z,0);
       const sideLight=Math.max(0,n.dot(windowFill));
-      const amber=sideLight*(1-.74*smooth(p.x,-1.05,.60));
+      const sky=sideLight*(1-.74*smooth(p.x,-1.05,.60));
       const contact=.51+.49*smooth(p.y,-.012,.085);
       const recess=mesh.parent.userData.shelf
         ? .52+.48*smooth(p.z,shelf.back,shelf.front):1;
@@ -37,19 +40,16 @@ export function bakeLight(scene){
       const neck=phosphor ? .08 : 0;
       const occlusion=figure?(.56+.44*smooth(height,-.505,-.415))*
         (1-.29*(1-smooth(Math.abs(height-neck),.006,.095))):1;
+      // The collection sits beyond the lamp's reach.
       if(figure){
-        const keySide=Math.max(0,n.dot(key));
-        const base=(.26+.32*up+.21*front+.24*sideLight)*occlusion;
-        const light=base+(.55*keySide+.14*amber)*occlusion;
+        const base=(.21+.27*up+.18*front+.34*sideLight)*occlusion;
         if(phosphor){
-          const resin=.125+.655*light;
-          lit.setXYZ(i,resin*1.03,resin,resin*(.89+.34*up));
-          const glow=.27+.76*base;
-          dim.setXYZ(i,glow*.76,glow*1.09,glow*.61);
+          const glow=.28+.72*base;
+          dim.setXYZ(i,glow*.85,glow*1.06,glow*.67);
         }else{
-          lit.setXYZ(i,light*1.17,light*1.02,light*.87);
-          dim.setXYZ(i,base*.12,base*.19,base*.24);
+          dim.setXYZ(i,base*.58,base*.78,base*1.14);
         }
+        lit.copyAt(i,dim,i);
         continue;
       }
       const visibility=occlusion*contact*(.79+.21*smooth(p.z,-.17,.24))*recess;
@@ -57,19 +57,13 @@ export function bakeLight(scene){
       // The teal panel illuminates the keys and the inward faces of nearby props.
       const screen=Math.max(0,1-Math.abs(p.z)*2.6)*Math.max(0,1-Math.abs(p.x)*1.42)*
         (.58*up+.22*Math.max(0,-n.z)+.12*Math.max(0,-n.x*Math.sign(p.x)));
-      const r=ambient*.585+screen*.055;
-      const g=ambient*.738+screen*.51;
-      const b=ambient*.995+screen*.47;
-      dim.setXYZ(i,ambient*.09+screen*.058,ambient*.15+screen*.58,ambient*.22+screen*.53);
-
-      // The hood shades the upper wall. Soft cutoffs and a broad secondary
-      // source on the walnut keep the undersides warm without flattening them.
+      const weight=lampWeight(distanceSq);
       const down=.30+.70*smooth(key.y,-.15,.53);
       const direct=recess*down*Math.max(0,(n.dot(key)+.105)/1.105)/(.29+2.23*distanceSq);
       const poolDistance=(p.x-lamp.x)**2+(p.z-.20)**2;
       const reflected=(.35+.65*Math.max(0,-n.y))/
         (1+2.45*poolDistance+7.1*p.y*p.y);
-      const spill=visibility*(.125+.084*front+.10*sideLight+.09*up+.44*reflected);
+      const spill=visibility*(.08+.08*front+.09*up+.44*reflected);
       // Thin edges transmit the fill even when the blade faces away.
       // Each leaf occupies the inner 94% of one of three atlas columns.
       let transmission=0;
@@ -78,9 +72,13 @@ export function bakeLight(scene){
         const edge=smooth(Math.abs(u-Math.floor(u)-.5),.23,.47);
         transmission=edge*(.18+.52*Math.abs(n.dot(windowFill)));
       }
-      const fill=visibility*(amber*(.35+.18*up)+transmission);
-      lit.setXYZ(i,r+spill+fill+direct*1.73,
-        g+spill*.66+fill*.64+direct*1.02,b+spill*.35+fill*.31+direct*.51);
+      const fill=visibility*(sky*(.27+.12*up)+transmission*.65);
+      const r=ambient*.55+screen*.055+fill*.38;
+      const g=ambient*.76+screen*.51+fill*.66;
+      const b=ambient*1.16+screen*.47+fill*1.04;
+      dim.setXYZ(i,r,g,b);
+      lit.setXYZ(i,r+weight*(spill+direct*1.73),
+        g+weight*(spill*.66+direct*1.02),b+weight*(spill*.35+direct*.51));
     }
     mesh.geometry.setAttribute('color',lit);
     mesh.geometry.setAttribute('lampOff',dim);
@@ -128,9 +126,10 @@ export function batchSolids(prop){
   }
 }
 
-export function lightSwitch(scene,frame,shade){
+export function lightSwitch(scene,frame,shade,backdrop,desk){
   const bakes=[],surfaces=new Map();
-  const cool=new Color('#455972');
+  const point=new Vector3();
+  const dusk=new Color('#939fba');
   scene.traverse(m=>{
     if(!m.isMesh)return;
     const {color,lampOff}=m.geometry.attributes;
@@ -140,14 +139,16 @@ export function lightSwitch(scene,frame,shade){
     }
     if(m.userData.artwork||m.parent===scene||m.parent===frame||m.name.startsWith('Print ')||m===shade||
       m.name==='Tape'||m.name==='Key legends'||m.name==='Palm rest'){
-      surfaces.set(m.material,m.material.color.clone());
+      // Wall and tabletop have their lighting painted into the maps.
+      if(m===backdrop||m===desk)return;
+      const color=m.material.color;
+      const off=color.clone().multiply(dusk);
+      const on=off.clone().lerp(color,lampWeight(m.getWorldPosition(point).distanceToSquared(lamp)));
+      surfaces.set(m.material,{on,off});
     }
   });
   return on=>{
     for(const {geometry,color,lampOff} of bakes)geometry.setAttribute('color',on?color:lampOff);
-    for(const [material,original] of surfaces){
-      material.color.copy(original);
-      if(!on)material.color.multiply(cool);
-    }
+    for(const [material,state] of surfaces)material.color.copy(on?state.on:state.off);
   };
 }

@@ -43,7 +43,7 @@ export function collage(seed) {
 
 export function buildRoom(images,seed) {
   const scene=new T.Scene(), rng=randomStream(948);
-  scene.background=new T.Color('#38241e');
+  scene.background=new T.Color('#242633');
   const plain=new Map();
   function group(parent,x,y,z) {
     const g=new T.Group();parent.add(g);g.position.set(x,y,z);return g;
@@ -155,11 +155,13 @@ export function buildRoom(images,seed) {
     if(i!==3){
       const side=i%2?1:-1;
       const tape=face(p,side*width*.44,h*.47,.0015,.083,.024,null,'#eac28a');
+      tape.material=tape.material.clone();
       tape.rotation.z=-side*.57;
       Object.assign(tape.material,{transparent:true,opacity:.79,depthWrite:false});
       tape.name='Tape';
       if(i===0||i===6){
         const corner=face(p,-side*width*.45,-h*.46,.0015,.070,.021,null,'#ab855f');
+        corner.material=corner.material.clone();
         corner.name='Tape';
         corner.rotation.z=-side*.56;
       }
@@ -242,7 +244,7 @@ export function buildRoom(images,seed) {
   // Batch static colored details per prop while retaining independent picking and transforms.
   for(const prop of [laptop,plant,mug,stand,props.body,props.clock,details])batchSolids(prop);
   const setReflections=applyReflections(scene);
-  const setDiffuse=lightSwitch(scene,frame,shade);
+  const setDiffuse=lightSwitch(scene,frame,shade,backdrop,desk);
   const warm=[backdrop.material.map,desk.material.map];
   let dim;
   function setLight(on){
