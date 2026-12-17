@@ -1,6 +1,7 @@
 import {drawFace} from './robot-face.js';
 import {clock as alarm,robot as bot} from './layout.js';
-import {CircleGeometry,Group} from './vendor/three.core.min.js';
+import {CircleGeometry,Group,TorusGeometry} from './vendor/three.core.min.js';
+import {RoundedBoxGeometry} from './vendor/RoundedBoxGeometry.js';
 import {paint} from './surfaces.js';
 
 export const manilaTime = new Intl.DateTimeFormat('en-GB',{
@@ -70,24 +71,38 @@ export function addProps(scene,{group,box,mesh,cylinder,face}){
   robot.name='Tiny robot';
   robot.rotation.y=.32;
   for(const x of [-.039,.039]){
-    cylinder(robot,x,.017,0,.009,.010,.034,'#392925');
-    box(robot,x,.007,.005,.022,.014,.033,'#251e1f',.005);
+    cylinder(robot,x,.017,0,.009,.010,.034,'#433733');
+    cylinder(robot,x,.025,0,.012,.011,.007,'#675344');
+    box(robot,x,.008,.005,.022,.013,.033,'#392f2f',.005);
+    box(robot,x,.002,.005,.0225,.004,.0335,'#1f1b20',.0018);
   }
   const body=new Group();
   robot.add(body);
   body.position.y=.094;
   body.rotation.x=-.12;
-  box(body,0,0,0,.128,.132,.094,'#fff1c5',.016).userData.finish='plastic';
-  box(body,0,.068,0,.032,.009,.019,'#332525',.004);
-  const bezel=cylinder(body,0,.004,.047,.048,.049,.005,'#a3815c',36);
+  const shell=new RoundedBoxGeometry(.128,.132,.094,2,.017);
+  mesh(body,shell,'#fff1c5',0,0,0).userData.finish='plastic';
+  // The button sits in a shallow molded socket.
+  box(body,0,.065,0,.038,.004,.024,'#ad916d',.002);
+  box(body,0,.068,0,.032,.009,.019,'#453734',.004).userData.finish='plastic';
+  for(const x of [-.007,0,.007])box(body,x,.0724,0,.0015,.0007,.009,'#756057');
+
+  // Rolled champagne trim catches the window light above the rubber gasket.
+  const bezel=cylinder(body,0,.004,.047,.048,.050,.005,'#8e7157',48);
   bezel.rotation.x=Math.PI/2;
   bezel.userData.finish='metal';
-  for(const side of [-1,1])for(let i=-2;i<=2;i++){
-    box(body,side*.064,-.032,.006*i,.0005,.021,.002,'#6a4e36');
+  mesh(body,new TorusGeometry(.048,.00165,6,48),'#dfbd89',0,.004,.049).userData.finish='metal';
+  mesh(body,new TorusGeometry(.046,.0011,6,48),'#342c2b',0,.004,.0498).userData.finish='plastic';
+  for(const side of [-1,1]){
+    box(body,side*.064,0,-.022,.0004,.098,.001,'#c0a982');
+    for(let i=-2;i<=2;i++){
+      box(body,side*.064,-.032,.006*i,.0006,.022,.003,'#c0a17b');
+      box(body,side*.0644,-.0315,.006*i,.0005,.020,.002,'#554233');
+    }
   }
-  mesh(body,new CircleGeometry(.046,40),'#090e18',0,.004,.050,null,false);
+  mesh(body,new CircleGeometry(.046,48),'#090e18',0,.004,.050,null,false);
   const eyes=paint(256,256,()=>{});
-  mesh(body,new CircleGeometry(.045,40),'#ffffff',0,.004,.051,eyes,false).userData.finish='display';
+  mesh(body,new CircleGeometry(.045,48),'#ffffff',0,.004,.051,eyes,false).userData.finish='display';
   const expression=(mode,t)=>drawFace(eyes,mode,t);
   expression();
   return {clock,robot,body,expression,updateClock};

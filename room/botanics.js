@@ -1,6 +1,6 @@
 import {plant as pot,mug as cup} from './layout.js';
 import * as T from './vendor/three.core.min.js';
-import {paint, randomStream, label, speckle} from './surfaces.js';
+import {paint, randomStream, label} from './surfaces.js';
 
 // The lathe seam sits behind the vessel. The two narrow bands follow the
 // sweep of glaze facing the lamp and the much dimmer screen reflection.
@@ -21,6 +21,23 @@ function glaze(clay){
     shade.addColorStop(0,'#34160866');shade.addColorStop(.25,'#34160800');
     shade.addColorStop(.75,'#34160800');shade.addColorStop(1,'#341608b3');
     c.fillStyle=shade;c.fillRect(0,0,w,h);
+  });
+}
+
+// A rolled cork edge, compressed side band and a contact ring under the foot.
+function cork(){
+  return paint(512,160,(c,w,h)=>{
+    const g=c.createLinearGradient(0,0,0,h);
+    for(const [at,color] of [[0,'#331c10'],[.22,'#6c4026'],[.36,'#be8753'],
+      [.5,'#cc935c'],[.61,'#dfae73'],[.70,'#9e693b'],[.88,'#855130'],[1,'#4d301e']]){
+      g.addColorStop(at,color);
+    }
+    c.fillStyle=g;c.fillRect(0,0,w,h);
+    const rng=randomStream(50);
+    for(let i=0;i<6500;i++){
+      c.fillStyle=rng()<.55?'#48270d55':'#ffdea945';
+      c.fillRect(rng()*w,rng()*h,1+rng()*2,1+rng()*1.4);
+    }
   });
 }
 
@@ -102,7 +119,16 @@ export function addBotanics(scene,tools){
   mug.scale.setScalar(cup.scale);
   const vessel=(parent,profile,map,n)=>{
     const path=profile.map(([r,y])=>new T.Vector2(r,y));
-    mesh(parent,new T.LatheGeometry(path,n,-Math.PI),'#ffffff',0,0,0,map).userData.finish=parent===plant?'clay':'ceramic';
+    const geometry=new T.LatheGeometry(path,n,-Math.PI);
+    if(parent===mug){
+      // Map the outside by height so flecks stay round on the tall sidewall.
+      const uv=geometry.attributes.uv;
+      for(let i=0;i<uv.count;i++){
+        const j=i%profile.length;
+        uv.setY(i,j<=9 ? .9*(profile[j][1]-.016)/.183 : .9+.1*(j-9)/3);
+      }
+    }
+    mesh(parent,geometry,'#ffffff',0,0,0,map).userData.finish=parent===plant?'clay':'ceramic';
   };
   vessel(plant,[[.062,.002],[.083,.003],[.084,.012],[.079,.017],[.098,.043],[.122,.105],[.125,.13],[.121,.152],[.113,.172],[.113,.183],[.124,.185],[.125,.201],[.122,.207],[.111,.207],[.106,.201],[.106,.188]],glaze(true),26);
   cylinder(plant,0,.19,0,.108,.104,.008,'#402519',24);
@@ -124,14 +150,40 @@ export function addBotanics(scene,tools){
   shadow.rotation.x=-Math.PI/2;
   Object.assign(shadow.material,{transparent:true,depthWrite:false});
 
-  cylinder(mug,0,.008,0,.101,.101,.016,'#a67851',32,speckle());
-  vessel(mug,[[.054,.016],[.064,.017],[.065,.021],[.072,.025],[.076,.033],[.077,.044],[.079,.181],[.08,.193],[.079,.197],[.077,.199],[.074,.198],[.072,.195],[.071,.176]],glaze(false),36);
+  const coaster=[[.094,0],[.099,.001],[.101,.003],[.101,.012],[.100,.014],
+    [.098,.0155],[.096,.016],[.088,.016],[.075,.016],[.065,.016],[.052,.016]];
+  const corkShape=new T.LatheGeometry(coaster.map(([r,y])=>new T.Vector2(r,y)),40,-Math.PI);
+  mesh(mug,corkShape,'#ffffff',0,0,0,cork());
+  cylinder(mug,0,.014,0,.054,.054,.004,'#4e3425',24);
+  vessel(mug,[[.054,.016],[.064,.017],[.065,.021],[.072,.025],[.076,.033],[.077,.044],[.079,.181],[.08,.193],[.079,.197],[.077,.199],[.074,.198],[.072,.195],[.071,.176]],glaze(false),48);
   const handle=new T.CatmullRomCurve3([[-.071,.164,0],[-.107,.164,0],[-.126,.145,0],[-.127,.093,0],[-.105,.062,0],[-.071,.055,0]].map(p=>new T.Vector3(...p)));
-  mesh(mug,new T.TubeGeometry(handle,20,.011,8),'#f6e6cc',0,0,0).userData.finish='ceramic';
-  cylinder(mug,0,.178,0,.072,.072,.004,'#301811',36).userData.finish='ceramic';
-  mesh(mug,new T.TorusGeometry(.069,.0015,4,32),'#9b572e',0,.18,0).rotation.x=Math.PI/2;
-  const glint=mesh(mug,new T.TorusGeometry(.064,.0016,4,14,1.65),'#ffd8a7',0,.1805,0);
-  glint.rotation.x=-Math.PI/2;glint.rotation.z=.22;
+  mesh(mug,new T.TubeGeometry(handle,24,.011,12),'#f6e6cc',0,0,0).userData.finish='ceramic';
+  for(const y of [.056,.164]){
+    const joint=mesh(mug,new T.SphereGeometry(1,12,8),'#eee1c8',-.078,y,0);
+    joint.scale.set(.011,.014,.013);
+    joint.userData.finish='ceramic';
+  }
+  // A dark meniscus, a broken crema ring and a soft reflection of the window.
+  const coffee=paint(256,256,(c,w,h)=>{
+    const g=c.createRadialGradient(128,128,0,128,128,128);
+    g.addColorStop(0,'#311b16');g.addColorStop(.88,'#43271f');
+    g.addColorStop(.96,'#704125');g.addColorStop(1,'#29150d');
+    c.fillStyle=g;c.fillRect(0,0,w,h);
+    const rng=randomStream(96);
+    for(let i=0;i<110;i++){
+      const a=rng()*Math.PI*2,r=116+7*rng();
+      c.fillStyle='#d994537a';
+      c.beginPath();c.arc(128+r*Math.cos(a),128+r*Math.sin(a),.5+1.6*rng(),0,Math.PI*2);c.fill();
+    }
+    c.lineCap='round';
+    for(const width of [12,4]){
+      c.beginPath();c.arc(128,128,108,3.6,4.82);
+      c.lineWidth=width;c.strokeStyle=width===12?'#cfe8ff22':'#f3eee899';c.stroke();
+    }
+  });
+  const liquid=mesh(mug,new T.CircleGeometry(.0718,48),'#ffffff',0,.180,0,coffee);
+  liquid.rotation.x=-Math.PI/2;
+  liquid.userData.finish='ceramic';
   const decal=mesh(mug,new T.CylinderGeometry(.0796,.0782,.104,24,1,true,-.73,1.46),'#fff7e9',0,.107,0,label('nasa'));
   decal.userData.finish='ceramic';
   decal.material.alphaTest=.4;decal.rotation.y=.27;

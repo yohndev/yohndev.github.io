@@ -106,6 +106,12 @@ export function addBadge({scene,item,print,tools}){
   p.rotation.z=-.034;
   const weave=paint(32,384,c=>{
     c.fillStyle='#f7bc28';c.fillRect(0,0,32,384);
+    const fold=c.createLinearGradient(0,0,32,0);
+    fold.addColorStop(0,'#7038129c');
+    fold.addColorStop(.3,'#fff4a964');
+    fold.addColorStop(.86,'#e5972200');
+    fold.addColorStop(1,'#79391796');
+    c.fillStyle=fold;c.fillRect(0,0,32,384);
     for(let j=0;j<384;j+=4){
       c.fillStyle='#fff4be4d';c.fillRect(0,j,32,1);
       c.fillStyle='#83401899';c.fillRect(3,j,2,3);c.fillRect(27,j,2,3);
@@ -136,12 +142,19 @@ export function addBadge({scene,item,print,tools}){
   box(p,0,.116,.014,.48,.009,.007,'#7087ac');
   box(p,0,.175,.016,.071,.083,.028,'#718fd4',.01).rotation.z=.24;
   box(p,0,.207,.031,.041,.065,.012,'#839edb',.005).userData.finish='plastic';
+  rod(p,[0,.185,.036],[0,.185,.039],.013,'#475064',16).userData.finish='metal';
   rod(p,[0,.185,.038],[0,.185,.043],.009,'#d1c9b8',20).userData.finish='metal';
   const reflection=paint(256,320,(c,w,h)=>{
     const g=c.createLinearGradient(0,0,w,h*.48);
     for(const [t,color] of [[0,'#ddf7ff00'],[.25,'#ddf7ff23'],[.27,'#ddf7ff06'],
       [.64,'#ffffff00'],[.83,'#fffbdc24'],[.85,'#ffffff00'],[1,'#ffffff0b']])g.addColorStop(t,color);
     c.fillStyle=g;c.fillRect(0,0,w,h);
+    // The heat-sealed edge catches light in short ridges.
+    c.fillStyle='#cae1ff55';
+    for(let y=6;y<h-5;y+=4){
+      c.fillRect(4,y,2,2);
+      c.fillRect(w-6,y,2,2);
+    }
     c.strokeStyle='#e1f3ff82';c.lineWidth=2;c.strokeRect(2,2,w-4,h-4);
   });
   const shine=face(p,0,-.19,.0175,.472,.604,reflection);
@@ -150,7 +163,13 @@ export function addBadge({scene,item,print,tools}){
   gloss.material=gloss.material.clone();
   Object.assign(gloss.material,{transparent:true,opacity:.06,depthWrite:false});
   gloss.userData.finish='glass';
-  const shade=face(scene,x-.012,.402,shelf.front+.001,.131,.225,null,'#351c10');
+  const shadow=paint(32,128,(c,w,h)=>{
+    c.shadowColor='#251718';
+    c.shadowBlur=7;
+    c.fillStyle='#251718';
+    c.fillRect(5,6,w-10,h-12);
+  });
+  const shade=face(scene,x+.009,.402,shelf.front+.001,.131,.225,shadow);
   shade.material=shade.material.clone();
   Object.assign(shade.material,{transparent:true,opacity:.17,depthWrite:false});
   shade.scale.x=.20;

@@ -79,11 +79,37 @@ export function addCollection(scene,images,tools){
       shade.addColorStop(0,'#17101bc9');shade.addColorStop(.17,'#ffebbf36');
       shade.addColorStop(.48,'#f8e9da09');shade.addColorStop(1,'#1c1125c7');
       c.fillStyle=shade;c.fillRect(0,0,640,72);
-      c.fillStyle=i?'#d3dff2':'#58432a';c.font='bold 31px serif';c.textAlign='center';
-      c.fillText(title,320,47,535);
-      for(const x of [19,25,614,620])c.fillRect(x,5,2,62);
+      // Printed cloth, worn folds and a different binding for each volume.
+      const noise=randomStream(721+i);
+      for(let j=0;j<1500;j++){
+        c.fillStyle=noise()<.5?'#fff4da15':'#190c1717';
+        c.fillRect(noise()*640,noise()*72,1+noise()*4,1);
+      }
+      c.textAlign='center';
+      if(i===0){
+        c.fillStyle='#604622';
+        c.font='bold 31px Georgia, serif';
+        c.fillText(title,320,47,535);
+        for(const x of [19,25,614,620])c.fillRect(x,5,2,62);
+      }else{
+        c.fillStyle=i===1?'#e48243':'#56b6ee';
+        c.fillRect(12,6,8,60);
+        c.fillRect(620,6,8,60);
+        c.font='900 36px Arial, sans-serif';
+        c.fillText(i===1?'ABSOLUTE BATMAN':'NIGHTWING',216,49,342);
+        c.fillStyle='#f6eee0';
+        c.font='bold 22px Arial, sans-serif';
+        c.fillText(i===1?'THE ZOO':'LEAPING INTO THE LIGHT',500,45,190);
+      }
     });
-    const label=face(p,-w/2-.004,0,0,.98,d*.8,spine,'#d9cab8');
+    const binding=new PlaneGeometry(.98,d*.87,1,8);
+    const points=binding.attributes.position;
+    for(let j=0;j<points.count;j++){
+      const offset=2*binding.attributes.uv.getY(j)-1;
+      points.setZ(j,.005*(1-offset*offset));
+    }
+    binding.computeVertexNormals();
+    const label=mesh(p,binding,'#f2e8d9',-w/2-.004,0,0,spine,false);
     label.userData.artwork=true;label.userData.finish='paper';
     label.rotation.order='YXZ';label.rotation.y=-Math.PI/2;label.rotation.z=-Math.PI/2;
   }
