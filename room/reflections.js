@@ -29,22 +29,22 @@ const gloss=`
   vec3 lampDelta = deskBulb - deskPoint;
   vec3 lampDir = normalize(lampDelta);
   vec3 mirrorDir = reflect(-eyeDesk,nDesk);
-  float attenuation = deskLamp/(.68 + .86*dot(lampDelta,lampDelta));
+  float localLamp = deskLamp*(1.0-smoothstep(.45,1.15,length(lampDelta)));
+  float attenuation = localLamp/(.68 + .86*dot(lampDelta,lampDelta));
   float shine = pow(max(0.0,dot(nDesk,normalize(eyeDesk+lampDir))),deskFinish.x);
   float beam = attenuation*deskFinish.y*shine*max(0.0,dot(nDesk,lampDir));
-  // A broad amber source behind the left edge catches horizontal surfaces
-  // and the rims of curved objects. Leave a faint trace with the lamp off.
+  // The broad window reflection remains when the task light goes out.
   float soft = max(0.0,dot(mirrorDir,normalize(vec3(-.62,.41,-.72))));
   float band = smoothstep(.67,1.0,soft)*(.35+.65*smoothstep(.42,.64,-mirrorDir.x));
   float grazing = 1.0-clamp(dot(nDesk,eyeDesk),0.0,1.0);
   grazing *= grazing;
   grazing *= grazing;
-  vec3 rim = vec3(1.0,.70,.43)*mix(.13,.82,deskLamp);
+  vec3 rim = vec3(.36,.52,.74) + vec3(.35,.17,.04)*localLamp;
   outgoingLight += beam*vec3(1.0,.77,.53) + rim*deskFinish.z*(band+.32*grazing);
   if(deskFinish.w>0.0){
     // A narrow reflection moves across the glass as the user turns it.
     float stripe = 1.0-smoothstep(.02,.13,abs(mirrorDir.x+.45*mirrorDir.y+.34));
-    float glare = deskFinish.w*(.32*stripe+.24*grazing)*(.18+.82*deskLamp);
+    float glare = deskFinish.w*(.32*stripe+.24*grazing)*(.57+.43*localLamp);
     outgoingLight += glare*rim;
     diffuseColor.a += (1.0-diffuseColor.a)*glare;
   }
