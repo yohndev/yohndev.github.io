@@ -58,9 +58,14 @@ export function wall(lit=true) {
     wash.addColorStop(0,'#50352f');wash.addColorStop(.68,'#865a42');
     wash.addColorStop(1,'#774b35');
     c.fillStyle=wash;c.fillRect(0,0,w,h);
-    pool(c,694,710,498,403,'#809db54a');
-    pool(c,612,886,239,265,'#211b2199');
+    pool(c,694,710,498,403,lit?'#ffc28261':'#38738646');
+    pool(c,612,886,239,265,'#211b2178');
     if(lit){
+      // Soft impressions of foliage in the amber wall wash.
+      for(const [x,y,angle] of [[481,821,-.64],[524,777,.51],[591,762,-.83],
+        [564,843,.57],[643,815,-.62],[684,852,.72],[623,879,-.38]]){
+        pool(c,x,y,83,37,'#351f1957',angle);
+      }
       // Amber spill and a smaller diffuse highlight below the shade.
       c.save();c.translate((bulbPosition[0]-.721)*2048/4.8,(.438-bulbPosition[1])*1024/2.4);
       pool(c,1319,829,559,424,'#f0ac69b6');
@@ -112,9 +117,14 @@ export function walnut(lit=true) {
 
     // The texture covers z = -.42 to 1.58. Its visible front edge is at .935.
     c.save();c.translate(w/2,269);c.scale(640,640);
-    pool(c,-.76,.07,.73,.81,'#321c14a0');
-    pool(c,-.52,.35,.47,.64,'#66abaa48');
+    pool(c,-.76,.07,.73,.81,'#321c1470');
+    pool(c,-.52,.35,.47,.64,lit?'#66abaa38':'#42c4bd9e');
+    pool(c,0,.57,.63,.32,lit?'#83d9cc23':'#55ddcdba');
     if(lit){
+      // Broad satin sheen under the grain. Contact shadows cover it below.
+      pool(c,-.94,.31,.55,.64,'#ffc17a57',-.18);
+      pool(c,-.88,.61,.22,.42,'#ffdfaa36',-.18);
+      pool(c,-.72,.76,.59,.066,'#ffda9e21');
       c.save();c.translate(bulbPosition[0]-.721,bulbPosition[2]+.067);
       pool(c,.72,.05,.85,.83,'#ea8843c4');
       pool(c,.735,.165,.465,.635,'#ffc57dd6');

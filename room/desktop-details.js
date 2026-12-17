@@ -38,6 +38,7 @@ export function addDesktopDetails(parent,{group,box,mesh,face}){
     Object.assign(shadow.material,{transparent:true,depthWrite:false,opacity:.46});
     mesh(print,new PlaneGeometry(.155,.186),'#fff5df',0,0,0,landscape(i===1));
     const tape=face(print,.002,.092,.001,.072,.022,null,'#d8b581');
+    tape.name='Tape';
     tape.rotation.z=i===0?-.19:.14;
     Object.assign(tape.material,{transparent:true,depthWrite:false,opacity:.84});
   }

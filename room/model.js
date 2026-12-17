@@ -158,7 +158,11 @@ export function buildRoom(images,seed) {
       tape.rotation.z=-side*.57;
       Object.assign(tape.material,{transparent:true,opacity:.79,depthWrite:false});
       tape.name='Tape';
-      if(i===0||i===6)face(p,-side*width*.45,-h*.46,.0015,.070,.021,null,'#ab855f').rotation.z=-side*.56;
+      if(i===0||i===6){
+        const corner=face(p,-side*width*.45,-h*.46,.0015,.070,.021,null,'#ab855f');
+        corner.name='Tape';
+        corner.rotation.z=-side*.56;
+      }
     }
   });
 
@@ -246,8 +250,8 @@ export function buildRoom(images,seed) {
     [backdrop.material.map,desk.material.map]=on?warm:dim;
     glow.visible=on;
     // Let the bulb drive the wide halo, even when the shade itself stays copper.
-    bulb.material.color.set(on?'#fff4c0':'#635044').multiplyScalar(on?2.45:1);
-    inside.material.color.set(on?'#ffffff':'#845f4b');
+    bulb.material.color.set(on?'#fff4c0':'#353338').multiplyScalar(on?2.45:1);
+    inside.material.color.set(on?'#ffffff':'#403a43');
     setDiffuse(on);
     setReflections(on);
   }

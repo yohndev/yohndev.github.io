@@ -5,8 +5,8 @@ const smooth=MathUtils.smoothstep;
 const lamp=new Vector3(...bulbPosition);
 const windowFill=new Vector3(-.68,.64,.36).normalize();
 
-// Two diffuse bakes let the warm key switch off without dimming the monitor,
-// cooler light from the left, or the small reflections from the LEDs.
+// Bake both light states before batching. A broad amber source rakes across
+// the left side while the lamp is on. The monitor and LEDs carry the dark scene.
 export function bakeLight(scene){
   scene.updateMatrixWorld(true);
   const p=new Vector3(),n=new Vector3(),key=new Vector3();
@@ -15,6 +15,7 @@ export function bakeLight(scene){
     const {position,normal}=mesh.geometry.attributes;
     let figure=mesh.parent;
     while(figure&&!figure.userData.figure)figure=figure.parent;
+    const leaf=mesh.userData.finish==='leaf';
     const phosphor=mesh.userData.finish==='phosphor';
     const lit=new Float32BufferAttribute(position.count*3,3);
     const dim=new Float32BufferAttribute(position.count*3,3);
@@ -27,6 +28,7 @@ export function bakeLight(scene){
       key.normalize();
       const up=Math.max(n.y,0),front=Math.max(n.z,0);
       const sideLight=Math.max(0,n.dot(windowFill));
+      const amber=sideLight*(1-.74*smooth(p.x,-1.05,.60));
       const contact=.51+.49*smooth(p.y,-.012,.085);
       const recess=mesh.parent.userData.shelf
         ? .52+.48*smooth(p.z,shelf.back,shelf.front):1;
@@ -36,16 +38,17 @@ export function bakeLight(scene){
       const occlusion=figure?(.56+.44*smooth(height,-.505,-.415))*
         (1-.29*(1-smooth(Math.abs(height-neck),.006,.095))):1;
       if(figure){
-        // A broad key and cooler bounce give each miniature a readable shadow side.
         const keySide=Math.max(0,n.dot(key));
-        const light=(.30+.32*up+.21*front+.31*sideLight+.55*keySide)*occlusion;
+        const base=(.26+.32*up+.21*front+.24*sideLight)*occlusion;
+        const light=base+(.55*keySide+.14*amber)*occlusion;
         if(phosphor){
           const resin=.125+.655*light;
           lit.setXYZ(i,resin*1.03,resin,resin*(.89+.34*up));
-          dim.setXYZ(i,resin*.76,resin*1.09,resin*.61);
+          const glow=.27+.76*base;
+          dim.setXYZ(i,glow*.76,glow*1.09,glow*.61);
         }else{
           lit.setXYZ(i,light*1.17,light*1.02,light*.87);
-          dim.setXYZ(i,light*.34,light*.43,light*.54);
+          dim.setXYZ(i,base*.12,base*.19,base*.24);
         }
         continue;
       }
@@ -57,7 +60,7 @@ export function bakeLight(scene){
       const r=ambient*.585+screen*.055;
       const g=ambient*.738+screen*.51;
       const b=ambient*.995+screen*.47;
-      dim.setXYZ(i,r,g,b);
+      dim.setXYZ(i,ambient*.09+screen*.058,ambient*.15+screen*.58,ambient*.22+screen*.53);
 
       // The hood shades the upper wall. Soft cutoffs and a broad secondary
       // source on the walnut keep the undersides warm without flattening them.
@@ -66,8 +69,18 @@ export function bakeLight(scene){
       const poolDistance=(p.x-lamp.x)**2+(p.z-.20)**2;
       const reflected=(.35+.65*Math.max(0,-n.y))/
         (1+2.45*poolDistance+7.1*p.y*p.y);
-      const spill=visibility*(.145+.084*front+.16*sideLight+.09*up+.44*reflected);
-      lit.setXYZ(i,r+spill+direct*1.73,g+spill*.66+direct*1.02,b+spill*.35+direct*.51);
+      const spill=visibility*(.125+.084*front+.10*sideLight+.09*up+.44*reflected);
+      // Thin edges transmit the fill even when the blade faces away.
+      // Each leaf occupies the inner 94% of one of three atlas columns.
+      let transmission=0;
+      if(leaf){
+        const u=mesh.geometry.attributes.uv.getX(i)*3;
+        const edge=smooth(Math.abs(u-Math.floor(u)-.5),.23,.47);
+        transmission=edge*(.18+.52*Math.abs(n.dot(windowFill)));
+      }
+      const fill=visibility*(amber*(.35+.18*up)+transmission);
+      lit.setXYZ(i,r+spill+fill+direct*1.73,
+        g+spill*.66+fill*.64+direct*1.02,b+spill*.35+fill*.31+direct*.51);
     }
     mesh.geometry.setAttribute('color',lit);
     mesh.geometry.setAttribute('lampOff',dim);
@@ -117,7 +130,7 @@ export function batchSolids(prop){
 
 export function lightSwitch(scene,frame,shade){
   const bakes=[],surfaces=new Map();
-  const cool=new Color('#899ab3');
+  const cool=new Color('#455972');
   scene.traverse(m=>{
     if(!m.isMesh)return;
     const {color,lampOff}=m.geometry.attributes;
