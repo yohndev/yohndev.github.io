@@ -64,9 +64,9 @@ export function addLamp(scene,{group,box,cylinder,rod,mesh,face}){
   const glow=face(stand,.713,.43,.096,.76,.56,paint(384,256,(c,w,h)=>{
     c.scale(w,h);
     const g=c.createRadialGradient(.5,.5,0,.5,.5,.5);
-    g.addColorStop(0,'#fff2d955');
-    g.addColorStop(.17,'#ffce9830');
-    g.addColorStop(.42,'#ffad720f');
+    g.addColorStop(0,'#fff5cf88');
+    g.addColorStop(.17,'#ffd78750');
+    g.addColorStop(.42,'#ffb8651d');
     g.addColorStop(.72,'#ff9d6404');
     g.addColorStop(1,'#ff975d00');
     c.fillStyle=g;c.fillRect(0,0,1,1);

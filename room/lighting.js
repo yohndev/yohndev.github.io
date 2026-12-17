@@ -5,7 +5,7 @@ const smooth=MathUtils.smoothstep;
 const lamp=new Vector3(...bulbPosition);
 const windowFill=new Vector3(-.68,.64,.36).normalize();
 
-// Both bakes share the same dusk exposure. Only the nearby pool is switched.
+// Both bakes share the same dusk exposure. Direct light falls off faster than the reflected light.
 function lampWeight(distanceSq){
   return 1-smooth(Math.sqrt(distanceSq),.45,1.15);
 }
@@ -40,7 +40,7 @@ export function bakeLight(scene){
       const neck=phosphor ? .08 : 0;
       const occlusion=figure?(.56+.44*smooth(height,-.505,-.415))*
         (1-.29*(1-smooth(Math.abs(height-neck),.006,.095))):1;
-      // The collection sits beyond the lamp's reach.
+      // The collection catches diffuse bounce from the wall.
       if(figure){
         const base=(.21+.27*up+.18*front+.34*sideLight)*occlusion;
         if(phosphor){
@@ -49,7 +49,8 @@ export function bakeLight(scene){
         }else{
           dim.setXYZ(i,base*.58,base*.78,base*1.14);
         }
-        lit.copyAt(i,dim,i);
+        const bounce=base*(phosphor ? .22:.47);
+        lit.setXYZ(i,dim.getX(i)+bounce,dim.getY(i)+bounce*.50,dim.getZ(i)+bounce*.18);
         continue;
       }
       const visibility=occlusion*contact*(.79+.21*smooth(p.z,-.17,.24))*recess;
@@ -77,8 +78,11 @@ export function bakeLight(scene){
       const g=ambient*.76+screen*.51+fill*.66;
       const b=ambient*1.16+screen*.47+fill*1.04;
       dim.setXYZ(i,r,g,b);
-      lit.setXYZ(i,r+weight*(spill+direct*1.73),
-        g+weight*(spill*.66+direct*1.02),b+weight*(spill*.35+direct*.51));
+      // Warm bounce reaches shaded surfaces, with the strongest pool below the bulb.
+      const bounce=visibility*(.16+.19*front+.24*up+.14*sideLight+.32*reflected);
+      const beam=weight*(spill+direct);
+      lit.setXYZ(i,r+bounce+beam*2.04,
+        g+bounce*.50+beam*1.21,b+bounce*.18+beam*.54);
     }
     mesh.geometry.setAttribute('color',lit);
     mesh.geometry.setAttribute('lampOff',dim);
@@ -143,7 +147,8 @@ export function lightSwitch(scene,frame,shade,backdrop,desk){
       if(m===backdrop||m===desk)return;
       const color=m.material.color;
       const off=color.clone().multiply(dusk);
-      const on=off.clone().lerp(color,lampWeight(m.getWorldPosition(point).distanceToSquared(lamp)));
+      const weight=lampWeight(m.getWorldPosition(point).distanceToSquared(lamp));
+      const on=color.clone().multiply(new Color(.83+.39*weight,.79+.27*weight,.76+.12*weight));
       surfaces.set(m.material,{on,off});
     }
   });

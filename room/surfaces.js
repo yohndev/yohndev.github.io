@@ -55,10 +55,10 @@ export function wall(lit=true) {
     const w=2048,h=1024;
     c.scale(pw/w,ph/h);
     const wash=c.createLinearGradient(0,480,0,h);
-    wash.addColorStop(0,'#272736');wash.addColorStop(.68,'#555061');
-    wash.addColorStop(1,'#453d47');
+    wash.addColorStop(0,lit?'#523832':'#272736');wash.addColorStop(.68,lit?'#906045':'#555061');
+    wash.addColorStop(1,lit?'#80533c':'#453d47');
     c.fillStyle=wash;c.fillRect(0,0,w,h);
-    pool(c,694,710,498,403,'#82b6ef68');
+    pool(c,694,710,498,403,lit?'#f6cba245':'#82b6ef68');
     pool(c,612,886,239,265,'#211b2178');
     // Foliage shadows belong to the permanent window wash.
     for(const [x,y,angle] of [[481,821,-.64],[524,777,.51],[591,762,-.83],
@@ -68,9 +68,9 @@ export function wall(lit=true) {
     if(lit){
       // Amber spill and a smaller diffuse highlight below the shade.
       c.save();c.translate((bulbPosition[0]-.721)*2048/4.8,(.438-bulbPosition[1])*1024/2.4);
-      pool(c,1319,829,348,292,'#f0ac69ad');
-      pool(c,1390,900,248,214,'#ffbe74c9');
-      pool(c,1388,911,173,140,'#ffe2a59c');
+      pool(c,1319,829,530,425,'#ffaf65bb');
+      pool(c,1390,900,308,256,'#ffc173d2');
+      pool(c,1388,911,180,154,'#fff2afe5');
       c.restore();
     }
     pool(c,975,935,360,252,'#281814ad');
@@ -111,8 +111,8 @@ export function walnut(lit=true) {
     const w=3072,h=1280;
     c.scale(pw/w,ph/h);
     const finish=c.createLinearGradient(0,0,0,880);
-    finish.addColorStop(0,'#362c34');finish.addColorStop(.08,'#62454a');
-    finish.addColorStop(.65,'#71504c');finish.addColorStop(1,'#573939');
+    finish.addColorStop(0,lit?'#593426':'#362c34');finish.addColorStop(.08,lit?'#925437':'#62454a');
+    finish.addColorStop(.65,lit?'#a96642':'#71504c');finish.addColorStop(1,lit?'#8b4829':'#573939');
     c.fillStyle=finish;c.fillRect(0,0,w,h);
 
     // The texture covers z = -.42 to 1.58. Its visible front edge is at .935.
@@ -121,14 +121,14 @@ export function walnut(lit=true) {
     pool(c,-.52,.35,.47,.64,'#64bbbb48');
     pool(c,0,.57,.63,.32,'#75d9d348');
     // A broad, cool reflection runs through the grain in both states.
-    pool(c,-.94,.31,.82,.74,'#83b6ec63',-.18);
-    pool(c,-.88,.61,.22,.42,'#c4deff39',-.18);
+    pool(c,-.94,.31,.82,.74,lit?'#ffbd7552':'#83b6ec63',-.18);
+    pool(c,-.88,.61,.22,.42,lit?'#ffdda834':'#c4deff39',-.18);
     pool(c,-.72,.76,.59,.066,'#cfebff21');
     if(lit){
       c.save();c.translate(bulbPosition[0]-.721,bulbPosition[2]+.067);
-      pool(c,.72,.05,.72,.73,'#ea8843c4');
-      pool(c,.735,.165,.465,.635,'#ffc57dd6');
-      pool(c,.724,.28,.216,.57,'#ffe9b4a3',.09);
+      pool(c,.72,.05,.92,.89,'#ea8843d4');
+      pool(c,.735,.165,.51,.69,'#ffc57dec');
+      pool(c,.724,.28,.25,.61,'#ffedb9d0',.09);
       pool(c,.765,.09,.192,.23,'#fff6d1bc');
       // Light grazes the varnish beside the clock and spreads toward the front.
       pool(c,.778,.525,.086,.48,'#ffdd9971',-.06);
