@@ -4,18 +4,18 @@ import {Vector3,Vector4} from './vendor/three.core.min.js';
 // Exponent, key strength, broad reflection, and glass sheen. These are in
 // linear light and intentionally small, except on polished highlights.
 const finishes={
-  ceramic:[132,.62,.23,0],
-  clay:[20,.09,.042,0],
-  metal:[90,.53,.22,0],
-  copper:[64,.36,.37,0],
-  phosphor:[23,.10,.10,0],
-  vinyl:[48,.35,.19,0],
-  paper:[16,.035,.028,0],
-  plastic:[52,.22,.10,0],
-  leaf:[68,.36,.13,0],
-  wood:[30,.075,.042,0],
-  glass:[160,.34,.16,.45],
-  display:[132,.105,.06,.065]
+  ceramic:[112,.57,.26,0],
+  clay:[20,.07,.038,0],
+  metal:[88,.49,.23,0],
+  copper:[60,.34,.30,0],
+  phosphor:[23,.08,.06,0],
+  vinyl:[46,.27,.13,0],
+  paper:[16,.024,.016,0],
+  plastic:[48,.17,.085,0],
+  leaf:[42,.25,.15,0],
+  wood:[22,.10,.055,0],
+  glass:[144,.23,.09,.21],
+  display:[120,.07,.033,.035]
 };
 
 const varyings=`
@@ -32,16 +32,19 @@ const gloss=`
   float attenuation = deskLamp/(.68 + .86*dot(lampDelta,lampDelta));
   float shine = pow(max(0.0,dot(nDesk,normalize(eyeDesk+lampDir))),deskFinish.x);
   float beam = attenuation*deskFinish.y*shine*max(0.0,dot(nDesk,lampDir));
-  // A large source beyond the desk gives vertical glints on glazed curves.
-  float soft = max(0.0,dot(mirrorDir,normalize(vec3(-.78,.38,.65))));
-  float band = pow(soft,9.0)*(.38+.62*exp(-70.0*pow(abs(mirrorDir.x+.66),2.0)));
-  float grazing = pow(1.0-clamp(dot(nDesk,eyeDesk),0.0,1.0),4.0);
-  vec3 rim = mix(vec3(.37,.57,.7),vec3(1.0,.86,.63),deskLamp);
-  outgoingLight += beam*vec3(1.0,.73,.44) + rim*deskFinish.z*(band+.4*grazing);
+  // A broad amber source behind the left edge catches horizontal surfaces
+  // and the rims of curved objects. Leave a faint trace with the lamp off.
+  float soft = max(0.0,dot(mirrorDir,normalize(vec3(-.62,.41,-.72))));
+  float band = smoothstep(.67,1.0,soft)*(.35+.65*smoothstep(.42,.64,-mirrorDir.x));
+  float grazing = 1.0-clamp(dot(nDesk,eyeDesk),0.0,1.0);
+  grazing *= grazing;
+  grazing *= grazing;
+  vec3 rim = vec3(1.0,.70,.43)*mix(.13,.82,deskLamp);
+  outgoingLight += beam*vec3(1.0,.77,.53) + rim*deskFinish.z*(band+.32*grazing);
   if(deskFinish.w>0.0){
     // A narrow reflection moves across the glass as the user turns it.
     float stripe = 1.0-smoothstep(.02,.13,abs(mirrorDir.x+.45*mirrorDir.y+.34));
-    float glare = deskFinish.w*(.42*stripe+.34*grazing)*(.44+.56*deskLamp);
+    float glare = deskFinish.w*(.32*stripe+.24*grazing)*(.18+.82*deskLamp);
     outgoingLight += glare*rim;
     diffuseColor.a += (1.0-diffuseColor.a)*glare;
   }
