@@ -1,3 +1,4 @@
+import {closestDistance,restingSpan} from './camera.js';
 import {Raycaster,Vector2} from './vendor/three.module.min.js';
 
 const clamp=(v,limit)=>Math.max(-limit,Math.min(limit,v));
@@ -16,13 +17,14 @@ export function deskInput(scene,room,camera,controls,focusLaptop,available,move,
   const actions=new Map(controls.actions);
   actions.set(props.stand,controls.light);
   let press=null,blocked=false,panX=0,panY=0,hoverX=0,hoverY=0;
-  // Normalized bounds in the current desk view. A crop never extends past
-  // the original frame, including when the mouse rests at the left edge.
+  // Track the remaining distance to the laptop and the lateral travel
+  // in fractions of the original view. Keep the original left stop.
   const crop={x:0,y:0,size:1};
   function setCrop(x,y,size){
     crop.size=size;
-    crop.x=Math.max(0,Math.min(1-size,x));
     crop.y=Math.max(0,Math.min(1-size,y));
+    const reach=Math.max(0,crop.y-(1-size)*.45)*.48;
+    crop.x=Math.max(-reach,Math.min(1.2*(1-size),x));
     // Freeze parallax while magnified without adding it to the saved pan.
     move(limitLeft(panX+hoverX),panY+hoverY);
   }
@@ -32,18 +34,33 @@ export function deskInput(scene,room,camera,controls,focusLaptop,available,move,
     e.preventDefault();
     const rect=scene.getBoundingClientRect();
     const unit=e.deltaMode===1?16:e.deltaMode===2?rect.height:1;
-    const size=Math.max(.2,Math.min(1,crop.size*Math.exp(e.deltaY*unit*.002)));
+    const limit=closestDistance(rect.width/rect.height);
+    const size=Math.max(limit,Math.min(1,crop.size*Math.exp(e.deltaY*unit*.00155)));
     if(size===crop.size)return;
+    if(size>crop.size){
+      const remaining=(1-size)/(1-crop.size);
+      setCrop(crop.x*remaining,crop.y*remaining,size);
+      return;
+    }
+    // Bring the selected surface toward the center as we approach it.
+    // A foreground prop needs less lateral travel than the distant shelf.
+    const hit=surfaceAt(e);
     const diff=crop.size-size;
-    setCrop(crop.x+diff*(e.clientX-rect.left)/rect.width,
-      crop.y+diff*(e.clientY-rect.top)/rect.height,size);
+    const span=restingSpan(rect.width/rect.height);
+    const fullDistance=span*camera.projectionMatrix.elements[5]/2;
+    const remainingAtStop=limit-(hit?.point.z??0)/fullDistance;
+    const bias=.72*diff/(1-limit)*Math.max(0,remainingAtStop);
+    setCrop(crop.x+diff*(pointer.x+1)/2+pointer.x*bias/2,
+      crop.y+diff*(1-pointer.y)/2-pointer.y*bias/2,size);
   },{passive:false});
-  function pick(e){
+  function surfaceAt(e){
     const r=scene.getBoundingClientRect();
     pointer.set(2*(e.clientX-r.left)/r.width-1,1-2*(e.clientY-r.top)/r.height);
     ray.setFromCamera(pointer,camera);
-    const hit=ray.intersectObjects(roots,true).find(h=>h.object.visible&&!h.object.material.transparent);
-    let root=hit?.object;
+    return ray.intersectObjects(roots,true).find(h=>h.object.visible&&!h.object.material.transparent);
+  }
+  function pick(e){
+    let root=surfaceAt(e)?.object;
     while(root&&root.parent!==room)root=root.parent;
     return root;
   }

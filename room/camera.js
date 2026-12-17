@@ -4,11 +4,17 @@ import {panel,frontZ} from './model.js';
 
 const mix=MathUtils.lerp;
 // Keep the keyboard and foreground controls in shot as the lens tightens.
-const restingSpan=aspect=>Math.max(1.077,2.44/aspect);
+export const restingSpan=aspect=>Math.max(1.077,2.44/aspect);
 // Balance the taller plant against the radio and mouse at the right edge.
 const deskCenter=.045;
 const baseFocal=1/(2*Math.tan(34*Math.PI/360));
 const restingFocal=span=>Math.max(baseFocal,2.62/span);
+
+// Stop in front of the clock and desk lip, even after a lateral drag.
+export function closestDistance(aspect){
+  const span=restingSpan(aspect);
+  return (frontZ+.355-panel.z)/(span*restingFocal(span));
+}
 
 // Fit once on resize. Keep the pot fixed in the world during drags and zooms.
 export function fitPlant(plant,camera,width,height){
@@ -41,14 +47,23 @@ export function positionCamera(camera,width,height,t,dx=0,dy=0,clock=0,crop={x:0
   const cx=mix(x,alarm.x-.114*zoom,clock),cy=mix(y,.161*zoom,clock);
   const targetZ=mix(panel.z,alarm.z,clock);
   const plane=(z-targetZ)/focal;
-  camera.position.set(cx,cy,z);
+
   camera.aspect=aspect;
   const weight=(1-clock)*(1-t);
-  const size=mix(1,crop.size,weight);
+
   const left=(mix(aimX,alarm.x,clock)-cx)*height/plane;
   const top=(cy-mix(aimY,.051*zoom,clock))*height/plane+clock*.145*height;
-  camera.setViewOffset(width,height,left+weight*crop.x*width,
-    top+weight*crop.y*height,width*size,height*size);
+  // Advance along the pointer ray. A fixed projection lets foreground
+  // objects move faster than the wall and keeps the HTML panel aligned.
+  const travel=1-crop.size;
+  const shiftX=(aimX-x)*travel+(crop.x-travel/2)*aspect*deskSpan;
+  const shiftY=(aimY-y)*travel-(crop.y-travel/2)*deskSpan;
+  camera.position.set(
+    cx+weight*shiftX,
+    mix(cy,Math.max(.115,cy+shiftY),weight),
+    z-weight*travel*distance
+  );
+  camera.setViewOffset(width,height,left,top,width,height);
   camera.updateMatrixWorld();
   const a=new Vector3(-panel.width/2,panel.y+panel.height/2,panel.z).project(camera);
   const b=new Vector3(panel.width/2,panel.y-panel.height/2,panel.z).project(camera);

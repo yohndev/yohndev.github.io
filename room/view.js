@@ -98,7 +98,7 @@ export async function createView(scene,frame,focusLaptop) {
     }
     const next=Number(!mobile.matches&&scene.classList.contains('zoomed'));
     if(next!==target){input.reset();from=amount;target=next;start=performance.now();}
-    if(resized&&(reduce.matches||mobile.matches)){input.reset();x=y=0;}
+    if(resized){input.reset();Object.assign(crop,input.crop);x=y=0;}
     schedule();
   }
   new ResizeObserver(sync).observe(scene);
