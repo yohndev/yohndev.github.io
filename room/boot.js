@@ -4,6 +4,8 @@
   const phone=matchMedia('(max-width:700px)');
   const inspect=document.getElementById('inspectDesk');
   const back=document.getElementById('leaveDesk');
+  const startButton=document.getElementById('startButton');
+  const startMenu=document.getElementById('startMenu');
   let sync,loading;
   window.prepareRoom=function(){
     if(sync){sync();return;}
@@ -23,9 +25,14 @@
     back.hidden=!open;
     document.getElementById('simpleModeButton').inert=open;
     window.prepareRoom();
-    (open?back:inspect).focus({preventScroll:true});
+    (open?back:startButton).focus({preventScroll:true});
   }
-  inspect.addEventListener('click',()=>showDesk(true));
+  inspect.addEventListener('click',()=>{
+    if(!phone.matches)return;
+    startMenu.hidden=true;
+    startButton.setAttribute('aria-expanded','false');
+    showDesk(true);
+  });
   back.addEventListener('click',()=>showDesk(false));
   document.addEventListener('keydown',event=>{
     if(event.key==='Escape'&&scene.classList.contains('inspect')){

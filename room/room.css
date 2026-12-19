@@ -41,16 +41,8 @@ html[data-mode=laptop] .experience { filter:none; perspective:none; background:#
 }
 @media(max-width:700px){
   #scene:not(.inspect) .room-canvas {display:none}
-  #desktop:not([data-active-app]) #inspectDesk {
-    position:absolute;display:block;left:50%;transform:translateX(-50%);bottom:calc(123px + env(safe-area-inset-bottom));
-    width:min(90%,390px,calc((100svh - 320px)*1.7));padding:3px;cursor:pointer;
-    border:2px solid;border-color:#fff9df #55483c #55483c #fff9df;
-    background:#d5cfbc;color:#fff7df;text-align:left;font:700 14px var(--mono);
-    box-shadow:3px 4px 0 #001c1a50;
-  }
-  #inspectDesk span {display:block;background:#074643;padding:4px 8px}
-  #inspectDesk span::after {content:'□';float:right}
-  #inspectDesk::after {content:'';display:block;aspect-ratio:16/9;background:center/cover url('./thumbnail.webp');margin-top:3px}
+  #startMenu #inspectDesk {display:block}
+  #scene.inspect #screenFrame {display:none}
   #scene.inspect,#scene.inspect.zoomed {position:absolute;left:0;top:50%;transform:translateY(-50%)!important;width:100%;height:auto!important;aspect-ratio:16/9;background:#211612 url('./desk.webp') center/contain no-repeat}
   #scene.inspect.room-ready {background:none}
   html[data-mode=laptop] .experience:has(.inspect) {background:#211612}
@@ -58,10 +50,6 @@ html[data-mode=laptop] .experience { filter:none; perspective:none; background:#
   #scene.inspect ~ #leaveDesk:not([hidden]) {display:block;position:absolute;left:14px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:3000;
     font:700 15px var(--mono);min-height:44px;padding:8px 15px;color:#fff4d7;background:#271914c9;border:1px solid #fff4d7;cursor:pointer}
   .experience:has(.inspect) ~ .simple-mode-switch {display:none}
-}
-@media(max-width:700px) and (max-height:540px) {
-  #desktop:not([data-active-app]) #inspectDesk {width:145px;min-height:44px;left:16px;bottom:calc(58px + env(safe-area-inset-bottom));transform:none}
-  #inspectDesk::after {display:none}
 }
 
 /* Native buttons follow the projected props and expose the same actions on Tab. */
