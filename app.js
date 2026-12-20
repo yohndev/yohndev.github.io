@@ -104,6 +104,13 @@
     $('#viewButton').setAttribute('aria-pressed',String(value));
     window.prepareRoom();
   }
+  // Check before the room's click handler can zoom in on the laptop body.
+  scene.closest('.experience').addEventListener('click',event=>{
+    if(!zoomed||mobile()||document.documentElement.dataset.mode==='simple')return;
+    if(!event.target.matches('.experience,#scene,.room-canvas'))return;
+    event.stopPropagation();
+    setZoom(false);
+  },true);
   frame.addEventListener('click',event=>{
     if(zoomed||mobile()||document.documentElement.dataset.mode==='simple')return;
     if(!event.target.closest('button,a,.window,.taskbar,#startMenu'))setZoom(true);

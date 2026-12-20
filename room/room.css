@@ -186,3 +186,8 @@ html[data-mode=laptop] .experience { filter:none; perspective:none; background:#
   #projects .project-list button {gap:9px;padding-inline:5px;font-size:16px}
   #projects .project-icon {width:40px;height:40px}
 }
+
+@media(min-width:701px){
+  .experience:has(#scene.zoomed),#scene.zoomed .room-canvas {cursor:zoom-out!important}
+  #scene.zoomed #screenFrame {cursor:default}
+}
