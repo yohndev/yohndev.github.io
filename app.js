@@ -7,7 +7,7 @@
   const mobile = () => matchMedia('(max-width:700px)').matches;
   const resize = () => { desktop.style.transform = mobile() ? '' : `scale(${frame.clientWidth / 1080},${frame.clientHeight / 648})`; };
   new ResizeObserver(resize).observe(frame); resize();
-  const names = {projects:'📁 Projects',detail:'▥ PhantomSound',techstack:'⚙ Techstack',about:'▣ About Me',contacts:'▤ Contacts',notepad:'▤ Notepad',calculator:'▦ Calculator',paint:'▧ Paint',aboutsite:'ⓘ About This Site'};
+  const names = {projects:'Projects',detail:'PhantomSound',techstack:'⚙ Techstack',about:'▣ About Me',contacts:'▤ Contacts',notepad:'▤ Notepad',calculator:'▦ Calculator',paint:'▧ Paint',aboutsite:'ⓘ About This Site'};
   const visibleWindows = new Set();
   const stack = window.PORTFOLIO_STACK;
   const stackTotal = stack.reduce((total, group) => total + group.items.length, 0);
@@ -29,6 +29,10 @@
       btn.textContent = names[id]; btn.title = `Restore ${names[id]}`;
       if (!el.hidden && el.classList.contains('focused')) btn.className = 'active';
       btn.addEventListener('click', () => { if (!el.hidden && el.classList.contains('focused')) {el.hidden = true; renderTabs();} else openWindow(id); });
+      if(id==='projects'||id==='detail'){
+        const icon=document.querySelector(id==='projects'?'#projects .titlebar .os-icon':'#detailTitle .project-icon');
+        btn.prepend(icon.cloneNode());
+      }
       $('#taskTabs').append(btn);
     }
   }
@@ -38,7 +42,9 @@
     $('#detailBody').querySelectorAll('video').forEach(video=>video.pause());
     selectedProject = id;
     const p = window.PORTFOLIO_PROJECTS[id];
-    $('#detailTitle').textContent = `${p.icon} ${p.name}`; names.detail = `${p.icon} ${p.name}`;
+    const icon=document.querySelector('[data-project="'+id+'"] .project-icon');
+    $('#detailTitle').replaceChildren(icon.cloneNode(),p.name);
+    names.detail = p.name;
     const preview = `<div class="preview image-preview ${id}-preview"><img class="project-image" alt=""><span class="preview-label"></span></div>${id === 'phantom' ? '<div class="volume-row"><span aria-hidden="true">◖))</span><input type="range" min="0" max="100" value="65" aria-label="Preview volume"><output>65%</output></div>' : ''}`;
     $('#detailBody').innerHTML = `${preview}<article class="project-story"><p class="project-stage"></p><section><h2>What it does</h2><p class="description"></p></section><section><h2>Why I built it</h2><p class="project-why"></p></section><section><h2>How I built it</h2><div class="project-how"></div><div class="tags" aria-label="Tools used"></div></section><section><h2>Key features &amp; controls</h2><ul class="project-features"></ul></section></article><a class="retro-button project-link" target="_blank" rel="noopener noreferrer">View Project on GitHub</a>`;
     $('#detailBody .project-image').src = p.image;
@@ -52,7 +58,7 @@
     p.features.forEach(text=>{const item=document.createElement('li');item.textContent=text;$('#detailBody .project-features').append(item);});
     $('#detailBody').scrollTop = 0;
     p.tags.forEach(tag=>{ const span=document.createElement('span');span.textContent=tag;$('#detailBody .tags').append(span); });
-    $('#detailBody a').href = p.url;
+    $('#detailBody .project-link').href = p.url;
     const slider = $('#detailBody input'); if(slider) slider.addEventListener('input',()=>{$('#detailBody output').textContent=`${slider.value}%`;});
     document.querySelectorAll('[data-project]').forEach(btn=>{const active=btn.dataset.project===id;btn.classList.toggle('selected',active);btn.setAttribute('aria-pressed',String(active));});
     renderTabs();

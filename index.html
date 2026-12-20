@@ -21,7 +21,7 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <script>document.documentElement.dataset.mode = new URLSearchParams(location.search).get("mode") === "simple" ? "simple" : "laptop";</script>
   <link rel="stylesheet" href="style.css?v=20261201-handlens-demo"><link rel="stylesheet" href="simple.css?v=20261201-lamp-mask-fix">
-  <link rel="stylesheet" href="room/room.css?v=skyline-icons">
+  <link rel="stylesheet" href="room/room.css?v=project-tiles">
 </head>
 <body>
   <main class="experience" aria-label="Yohan's interactive workspace">
@@ -36,16 +36,16 @@
           <button data-open="contacts"><span class="app-icon os-icon os-contacts" aria-hidden="true"></span><span>Contacts</span></button>
         </nav>
         <section class="window projects-window" id="projects" hidden aria-label="Projects folder">
-          <div class="titlebar"><span>📁 Projects</span><div class="window-actions"><button data-min="projects" aria-label="Minimize Projects">_</button><button data-max="projects" aria-label="Maximize Projects">□</button><button data-close="projects" aria-label="Close Projects">×</button></div></div>
-          <div class="folder-address">Address <span>📁 Yohan / Projects</span></div>
+          <div class="titlebar"><span><i class="os-icon os-projects" aria-hidden="true"></i>Projects</span><div class="window-actions"><button data-min="projects" aria-label="Minimize Projects">_</button><button data-max="projects" aria-label="Maximize Projects">□</button><button data-close="projects" aria-label="Close Projects">×</button></div></div>
+          <div class="folder-address">Address <span><i class="os-icon os-projects" aria-hidden="true"></i>Yohan / Projects</span></div>
           <div class="project-list" role="group" aria-label="Choose a project">
-            <button data-project="rima" aria-pressed="false"><span class="app-icon folder-icon"></span><span>RIMA<small>Desktop assistant</small></span></button>
-            <button data-project="phantom" class="selected" aria-pressed="true"><span class="app-icon sound-icon">▂▆▃▇▂</span><span>PhantomSound<small>Gesture volume control</small></span></button>
-            <button data-project="handlens" aria-pressed="false"><span class="app-icon lens-icon">⌕</span><span>Hand Lens<small>Gesture webcam filters</small></span></button>
+            <button data-project="rima" aria-pressed="false"><i class="project-icon icon-rima" aria-hidden="true"></i><span>RIMA<small>Desktop assistant</small></span></button>
+            <button data-project="phantom" class="selected" aria-pressed="true"><i class="project-icon icon-phantom" aria-hidden="true"></i><span>PhantomSound<small>Gesture volume control</small></span></button>
+            <button data-project="handlens" aria-pressed="false"><i class="project-icon icon-handlens" aria-hidden="true"></i><span>Hand Lens<small>Gesture webcam filters</small></span></button>
           </div><footer class="window-status">3 projects · Select to explore</footer>
         </section>
         <section class="window detail-window" id="detail" hidden aria-label="Project details">
-          <div class="titlebar"><span id="detailTitle">▥ PhantomSound</span><div class="window-actions"><button data-min="detail" aria-label="Minimize project details">_</button><button data-max="detail" aria-label="Maximize project details">□</button><button data-close="detail" aria-label="Close project details">×</button></div></div>
+          <div class="titlebar"><span id="detailTitle"><i class="project-icon icon-phantom" aria-hidden="true"></i>PhantomSound</span><div class="window-actions"><button data-min="detail" aria-label="Minimize project details">_</button><button data-max="detail" aria-label="Maximize project details">□</button><button data-close="detail" aria-label="Close project details">×</button></div></div>
           <button class="mobile-project-back" data-open="projects">← Back to projects</button><div class="detail-body" id="detailBody" tabindex="0" aria-label="Project overview and implementation"></div>
         </section>
         <section class="window tech-window" id="techstack" hidden aria-label="Techstack">
@@ -82,7 +82,7 @@
   </div>
   <script src="room/boot.js?v=desk-menu"></script>
   <script src="media.js?v=20261201-handlens-demo"></script>
-  <script src="projects.js?v=20261201-handlens-demo"></script><script src="techstack.js"></script><script src="simple.js?v=20261201-handlens-demo"></script><script src="mini-apps.js?v=20261127-mini-apps"></script><script src="app.js?v=20261201-handlens-demo"></script>
+  <script src="projects.js?v=20261201-handlens-demo"></script><script src="techstack.js"></script><script src="simple.js?v=20261201-handlens-demo"></script><script src="mini-apps.js?v=20261127-mini-apps"></script><script src="app.js?v=project-tiles"></script>
 <script src="visitors.js?v=20261128-counter"></script>
 </body></html>
 

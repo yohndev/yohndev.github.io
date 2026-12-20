@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="32" viewBox="0 0 96 32" shape-rendering="crispEdges">
+  <!-- RIMA: desktop companion -->
+  <g>
+    <path fill="#142a30" d="M13 1h6v6h-2v2h9v2h2v4h3v9h-4v2h-5v2h3v3H7v-3h3v-2H5v-2H1v-9h3v-4h2V9h9V7h-2Z"/>
+    <path fill="#ff7953" d="M14 2h4v4h-4Z"/>
+    <path fill="#fff5d4" d="M14 2h2v2h-2ZM6 11h20v13H6ZM12 26h8v2h-8Z"/>
+    <path fill="#b9bda5" d="M7 12h19v12H7Z"/>
+    <path fill="#778780" d="M25 12h1v12H7v-1h18ZM9 28h14v1H9Z"/>
+    <path fill="#efa643" d="M2 16h3v6H2ZM27 16h3v6h-3Z"/>
+    <path fill="#142a30" d="M9 13h14v1h1v7h-1v1H9v-1H8v-7h1Z"/>
+    <path fill="#65edee" d="M11 15h3v4h-3ZM18 15h3v4h-3ZM15 19h2v1h-2Z"/>
+  </g>
+  <!-- PhantomSound: a miniature spectrum analyzer -->
+  <g transform="translate(32 0)">
+    <path fill="#142a30" d="M1 5h28v2h2v21H3v-2H1Z"/>
+    <path fill="#fff5d4" d="M2 6h26v19H2Z"/>
+    <path fill="#a69e8c" d="M3 7h26v19H3Z"/>
+    <path fill="#ded3b2" d="M3 7h24v17H3Z"/>
+    <path fill="#142a30" d="M4 8h22v13H4ZM17 22h4v2h-4ZM22 22h3v2h-3Z"/>
+    <path fill="#61dfaf" d="M6 16h2v3H6ZM9 13h2v6H9ZM12 14h2v5h-2ZM15 13h2v6h-2ZM18 16h2v3h-2ZM21 14h2v5h-2Z"/>
+    <path fill="#ffd05e" d="M9 11h2v3H9ZM15 11h2v3h-2ZM21 12h2v2h-2ZM5 22h4v2H5Z"/>
+    <path fill="#ff714f" d="M15 9h2v2h-2ZM10 22h3v2h-3Z"/>
+    <path fill="#183c3c" d="M5 14h20v1H5ZM5 17h20v1H5Z"/>
+  </g>
+  <!-- Hand Lens: film camera with a glint -->
+  <g transform="translate(64 0)">
+    <path fill="#142a30" d="M1 10h3V7h6v3h2V8h2V6h8v2h2v2h4v2h2v15H3v-1H1Z"/>
+    <path fill="#fc825a" d="M5 8h4v2H5Z"/>
+    <path fill="#fff5d4" d="M2 11h12V9h1V7h6v2h2v2h4v13H2Z"/>
+    <path fill="#bab49d" d="M3 12h25v13H3Z"/>
+    <path fill="#394953" d="M2 15h26v8H2ZM16 9h4v2h-4ZM4 12h5v2H4Z"/>
+    <path fill="#142a30" d="M13 11h7v1h2v2h2v7h-2v2h-2v2h-7v-2h-2v-2H9v-7h2v-2h2Z"/>
+    <path fill="#e5dcbe" d="M14 12h5v1h2v2h1v5h-1v2h-2v1h-5v-1h-2v-2h-1v-5h1v-2h2Z"/>
+    <path fill="#287f94" d="M14 14h5v1h1v5h-1v1h-5v-1h-1v-5h1Z"/>
+    <path fill="#16384d" d="M15 16h4v4h-4Z"/>
+    <path fill="#fffada" d="M14 15h3v2h-3ZM5 17h2v2H5Z"/>
+    <path fill="#ffcf56" d="M27 1h1v2h1v1h2v1h-2v1h-1v2h-1V6h-1V5h-2V4h2V3h1Z"/>
+  </g>
+</svg>
