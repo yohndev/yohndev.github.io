@@ -78,9 +78,11 @@ export function softwareRenderer(canvas){
       const ax=v[A],ay=v[A+1],bx=v[B],by=v[B+1],cx=v[C],cy=v[C+1];
       const det=(by-cy)*(ax-cx)+(cx-bx)*(ay-cy);
       if(Math.abs(det)<1e-6||(m.side===FrontSide&&det>0)||(m.side===BackSide&&det<0))continue;
-      const x0=Math.max(0,Math.floor(Math.min(ax,bx,cx))),x1=Math.min(width-1,Math.ceil(Math.max(ax,bx,cx)));
-      const y0=Math.max(0,Math.floor(Math.min(ay,by,cy))),y1=Math.min(height-1,Math.ceil(Math.max(ay,by,cy)));
-      if(x1<x0||y1<y0)continue;
+      // Samples are taken at (x+.5,y+.5). Skip subpixel details that cover no sample center.
+      const x0=Math.max(0,Math.ceil(Math.min(ax,bx,cx)-.5)),x1=Math.min(width-1,Math.floor(Math.max(ax,bx,cx)-.5));
+      if(x1<x0)continue;
+      const y0=Math.max(0,Math.ceil(Math.min(ay,by,cy)-.5)),y1=Math.min(height-1,Math.floor(Math.max(ay,by,cy)-.5));
+      if(y1<y0)continue;
       for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
         const s=((by-cy)*(x+.5-cx)+(cx-bx)*(y+.5-cy))/det;
         if(s<0)continue;

@@ -106,7 +106,8 @@ export function engraving(){
 const profile=[
   [.013,-.0118,'#391e14'],[.011,-.016,'#865031'],[.003,-.016,'#693920'],
   [0,-.013,'#482416'],[0,.011,'#673418'],[.0015,.015,'#c58450'],
-  [.003,.016,'#9b5b30'],[.0085,.016,'#793a1d'],[.0095,.015,'#472011'],
+  [.003,.016,'#9b5b30'],[.0068,.0165,'#884529'],[.0085,.016,'#793a1d'],
+  [.0095,.015,'#472011'],[.010,.0158,'#ecd09a'],
   [.0105,.016,'#d69b59'],[.0125,.016,'#ae7240'],[.015,.012,'#4a2114'],
   [.015,-.0118,'#2c130b'],[.013,-.0118,'#391e14']
 ];
@@ -118,6 +119,13 @@ export function buildRails(frame,{mesh,box,cylinder}){
       const shade=c.createLinearGradient(0,0,0,h);
       profile.forEach((p,i)=>shade.addColorStop(i/(profile.length-1),p[2]));
       c.fillStyle=shade;c.fillRect(0,0,w,h);grain(c,w,h,392+side,1200);
+      // Tiny nicks catch light along the raised outside bead.
+      const wear=randomStream(side+45);
+      for(let n=0;n<38;n++){
+        const x=wear()*w,y=h*(.33+wear()*.09),length=1+wear()**2*10;
+        c.fillStyle='#3917094d';c.fillRect(x,y,length,2);
+        c.fillStyle='#ffe6b45c';c.fillRect(x,y+2,length,1);
+      }
       c.fillStyle='#2c100992';c.fillRect(0,0,5,h);
       c.fillStyle='#f4b36a65';c.fillRect(w-3,0,3,h);
     });
@@ -152,7 +160,12 @@ export function mat(){
     c.fillStyle='#efdab2';c.fillRect(0,0,w,h);
     c.strokeStyle='#6c4529';c.lineWidth=4;c.shadowColor='#462111';c.shadowBlur=20;
     c.strokeRect(3,3,w-6,h-6);c.shadowBlur=0;
-    c.strokeStyle='#b49470';c.strokeRect(23,25,w-46,h-50);
+    // The mat's bevel changes from shadow to exposed paper around the print.
+    c.strokeStyle='#a07b56';c.lineWidth=2;c.strokeRect(20,24,w-40,h-48);
+    c.strokeStyle='#fff3d4';c.lineWidth=3;
+    c.beginPath();c.moveTo(21,h-25);c.lineTo(w-21,h-25);c.lineTo(w-21,25);c.stroke();
+    c.strokeStyle='#75472199';
+    c.beginPath();c.moveTo(22,h-25);c.lineTo(22,25);c.lineTo(w-22,25);c.stroke();
     const rng=randomStream(40);
     for(let i=0;i<18000;i++){
       c.fillStyle=rng()<.5?'#fffce83a':'#80532522';

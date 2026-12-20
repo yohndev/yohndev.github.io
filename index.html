@@ -21,19 +21,20 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <script>document.documentElement.dataset.mode = new URLSearchParams(location.search).get("mode") === "simple" ? "simple" : "laptop";</script>
   <link rel="stylesheet" href="style.css?v=20261201-handlens-demo"><link rel="stylesheet" href="simple.css?v=20261201-lamp-mask-fix">
-  <link rel="stylesheet" href="room/room.css?v=desk-menu">
+  <link rel="stylesheet" href="room/room.css?v=skyline-icons">
 </head>
 <body>
   <main class="experience" aria-label="Yohan's interactive workspace">
     <div class="scene" id="scene">
       <div class="foreground-plane"><div class="screen-frame" id="screenFrame"><div class="desktop" id="desktop" data-boot-state="off" aria-busy="true">
-        <header class="identity"><svg class="computer-icon" viewBox="0 0 64 64" aria-hidden="true"><path fill="#c6c4ad" stroke="#182e31" stroke-width="3" d="M10 3h44v39H10zM25 42h14v8H25zM7 50h50l5 10H2z"/><path fill="#075653" stroke="#eee8cc" stroke-width="3" d="M16 9h32v26H16z"/><path stroke="#9bc5af" stroke-width="2" d="m23 18-5 4 5 4m18-8 5 4-5 4m-6-11-6 14"/></svg><div><h1 aria-label="Hi I am Yohan Hubilla. Software Developer."><span id="typedIntro" aria-hidden="true">Hi I am Yohan Hubilla</span><span class="typing-caret" aria-hidden="true"></span></h1></div></header>
+        <header class="identity"><span class="computer-icon os-icon" aria-hidden="true"></span><div><h1 aria-label="Hi I am Yohan Hubilla. Software Developer."><span id="typedIntro" aria-hidden="true">Hi I am Yohan Hubilla</span><span class="typing-caret" aria-hidden="true"></span></h1></div></header>
         <nav class="shortcuts" aria-label="Desktop apps">
-          <button data-open="projects"><span class="app-icon folder-icon"></span><span>Projects</span></button>
-          <button data-open="techstack"><span class="app-icon gear-icon">⚙</span><span>Techstack</span></button>
-          <button data-open="about"><span class="app-icon about-icon">YH</span><span>About Me</span></button>
-          <a href="https://github.com/yohndev" target="_blank" rel="noopener noreferrer"><span class="app-icon github-icon">{ }</span><span>GitHub</span></a>
-        <button data-open="contacts"><span class="app-icon contacts-icon"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="3" width="31" height="34" rx="2" fill="#d6b36c" stroke="#243a32" stroke-width="3"/><path d="M1 10h8M1 20h8M1 30h8" stroke="#eee6cc" stroke-width="3"/><circle cx="23" cy="14" r="5" fill="#325c58"/><path d="M14 30v-3a9 9 0 0 1 18 0v3" fill="#325c58"/></svg></span><span>Contacts</span></button></nav>
+          <button data-open="projects"><span class="app-icon os-icon os-projects" aria-hidden="true"></span><span>Projects</span></button>
+          <button data-open="techstack"><span class="app-icon os-icon os-techstack" aria-hidden="true"></span><span>Techstack</span></button>
+          <button data-open="about"><span class="app-icon os-icon os-about" aria-hidden="true"></span><span>About Me</span></button>
+          <a href="https://github.com/yohndev" target="_blank" rel="noopener noreferrer"><span class="app-icon os-icon os-github" aria-hidden="true"></span><span>GitHub</span></a>
+          <button data-open="contacts"><span class="app-icon os-icon os-contacts" aria-hidden="true"></span><span>Contacts</span></button>
+        </nav>
         <section class="window projects-window" id="projects" hidden aria-label="Projects folder">
           <div class="titlebar"><span>📁 Projects</span><div class="window-actions"><button data-min="projects" aria-label="Minimize Projects">_</button><button data-max="projects" aria-label="Maximize Projects">□</button><button data-close="projects" aria-label="Close Projects">×</button></div></div>
           <div class="folder-address">Address <span>📁 Yohan / Projects</span></div>

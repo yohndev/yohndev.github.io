@@ -17,6 +17,21 @@ function glaze(clay){
       c.fillStyle=rng()>.5?'#ffe6bf40':'#43230d36';
       c.fillRect(rng()*w,rng()*h,1+rng()*2,1+rng());
     }
+    if(clay){
+      // Uneven throwing lines, with two small grooves under the rolled lip.
+      for(let y=18;y<218;y+=4+rng()*9){
+        c.fillStyle=rng()>.5?'#ffdeaa14':'#64361f12';
+        c.fillRect(0,y,w,.5+rng());
+      }
+      for(const y of [108,113]){
+        c.fillStyle='#602b1970';c.fillRect(0,y,w,1.5);
+        c.fillStyle='#ffdda259';c.fillRect(0,y+1.5,w,1);
+      }
+    }else{
+      // A thin honey-colored edge follows the porcelain rim above the decal.
+      c.fillStyle='#a6794c83';c.fillRect(0,37,w,2);
+      c.fillStyle='#fff9ddb8';c.fillRect(0,39,w,1);
+    }
     const shade=c.createLinearGradient(0,0,0,h);
     shade.addColorStop(0,'#34160866');shade.addColorStop(.25,'#34160800');
     shade.addColorStop(.75,'#34160800');shade.addColorStop(1,'#341608b3');
@@ -68,14 +83,29 @@ function foliage(plant,{mesh,rod,geo}){
       const colors=[['#626427','#a49d47','#697326'],['#324227','#7a8b35','#415523'],['#697128','#b2ae57','#858935']][i];
       g.addColorStop(0,colors[0]);g.addColorStop(.47,colors[1]);g.addColorStop(.52,colors[2]);g.addColorStop(1,colors[0]);
       c.fillStyle=g;c.fillRect(0,0,256,h);
-      for(let side of [-1,1])for(let j=0;j<8;j++){
+      const lengthwise=c.createLinearGradient(0,0,0,h);
+      lengthwise.addColorStop(0,'#19311a63');
+      lengthwise.addColorStop(.44,'#ccd46914');
+      lengthwise.addColorStop(1,'#c3aa4942');
+      c.fillStyle=lengthwise;c.fillRect(0,0,256,h);
+      for(const side of [-1,1])for(let j=0;j<8;j++){
         const y=j*31+rng()*8;
-        c.beginPath();c.moveTo(128,y);c.quadraticCurveTo(128+side*96,y+27,128+side*132,y+65);
-        c.strokeStyle='#e7dd9142';c.lineWidth=3;c.stroke();
-        c.lineTo(128+side*120,y+82);c.lineTo(128,y+6);
-        c.fillStyle=rng()<.33?'#e7d67455':'#221e151e';c.fill();
+        const bend=48+28*rng();
+        c.beginPath();c.moveTo(128,y);
+        c.quadraticCurveTo(128+side*96,y+22,128+side*127,y+bend);
+        c.strokeStyle='#e7dd9157';c.lineWidth=2;c.stroke();
+        c.quadraticCurveTo(128+side*92,y+38,128,y+5);
+        c.fillStyle=rng()<.33?'#e7d67447':'#221e1520';c.fill();
+        // Shorter secondary veins fade into the blade.
+        for(let k=1;k<=3;k++){
+          const offset=y+k*7;
+          c.beginPath();c.moveTo(128,offset);
+          c.quadraticCurveTo(128+side*60,offset+14,128+side*98,offset+bend*.57);
+          c.strokeStyle='#ecf4af1d';c.lineWidth=1;c.stroke();
+        }
       }
-      c.fillStyle='#d7c785bb';c.fillRect(126,0,4,h);c.restore();
+      c.beginPath();c.moveTo(125,0);c.lineTo(128,h);c.lineTo(131,0);
+      c.fillStyle='#d7c785cf';c.fill();c.restore();
     }
   });
   const vertices=[],indices=[],uv=[];
@@ -95,8 +125,9 @@ function foliage(plant,{mesh,rod,geo}){
       p.y+=arch*Math.sin(t*Math.PI);
       for(let k=0;k<5;k++){
         const a=(k-2)*.5;
+        const ripple=Math.sin(11*t+index*2+a)*.055*a*a;
         const point=p.clone().addScaledVector(across,a*width*outline[j]);
-        point.addScaledVector(normal,width*outline[j]*(.22-.26*Math.abs(a)+a*t*roll));
+        point.addScaledVector(normal,width*outline[j]*(.22-.26*Math.abs(a)+a*t*roll+ripple));
         vertices.push(point.toArray());
         uv.push(((index%3)+.03+k*.235)/3,.99-t*.98);
         if(k&&j){

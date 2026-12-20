@@ -4,7 +4,49 @@ html[data-mode=laptop] .experience { filter:none; perspective:none; background:#
 .scene.room-ready .room-canvas {display:block;position:absolute;inset:0;width:100%;height:100%}
 /* Grade both renderers together. The live desktop and lifted print stay sharp. */
 .scene.room-ready .room-canvas {filter:saturate(1.10) contrast(1.035) brightness(1.01)}
-.scene.room-ready #desktop {background:radial-gradient(ellipse at 65% 30%,#10756e,#045b58 80%)}
+/* Keep the waterfront above the taskbar and the bright towers clear of the icons. */
+#desktop {
+  --taskbar-height:43px;
+  isolation:isolate;
+  background:#045b58;
+}
+#desktop::before {
+  content:'';
+  position:absolute;
+  inset:0 0 var(--taskbar-height);
+  z-index:-1;
+  pointer-events:none;
+  background-image:url('./art/skyline.png');
+  background-repeat:no-repeat;
+  background-position:center bottom;
+  background-size:cover;
+}
+/* The same six 32px tiles are drawn on the physical laptop in surfaces.js. */
+.os-icon {
+  background-image:url('./art/yohan-os.svg');
+  background-repeat:no-repeat;
+  background-size:600% 100%;
+  image-rendering:pixelated;
+  pointer-events:none;
+}
+.os-projects {background-position-x:20%}
+.os-techstack {background-position-x:40%}
+.os-about {background-position-x:60%}
+.os-github {background-position-x:80%}
+.os-contacts {background-position-x:100%}
+#desktop .shortcuts .app-icon {
+  width:48px;height:48px;
+  filter:drop-shadow(1px 2px 1px #032e3399);
+}
+#desktop .shortcuts > :is(:focus-visible,[aria-pressed=true]) > span:last-child {
+  background:#183a79;color:#fffbe5;
+}
+#desktop .shortcuts > :focus-visible {outline:2px dashed #fff3c6;outline-offset:2px}
+#desktop .shortcuts > :active .app-icon {translate:1px 1px}
+#desktop .start-button[aria-expanded=true] {
+  background:#efe9d5;
+  border-color:#68695e var(--light) var(--light) #68695e;
+}
 .scene.room-ready {background-image:none}
 .analog-lens .camcorder-grain {opacity:.145;filter:contrast(1.15);background-size:145px 145px}
 @media(prefers-reduced-motion:no-preference){
@@ -14,7 +56,7 @@ html[data-mode=laptop] .experience { filter:none; perspective:none; background:#
 @media(min-width:701px){
   #scene,#scene.zoomed {
     width:min(100vw,177.77778vh);height:auto;aspect-ratio:16/9;
-    background:center/100% 100% no-repeat url('./desk.webp');
+    background:center/100% 100% no-repeat url('./desk.webp?v=skyline-icons');
     transform:translate(-50%,-50%)!important;rotate:none;transition:none;
   }
   #scene.zoomed:not(.room-ready){transform:translate(-50%,-50%) scale(2.314)!important;transform-origin:46.75% 42.69%}
@@ -27,7 +69,8 @@ html[data-mode=laptop] .experience { filter:none; perspective:none; background:#
     transform-origin:0 0;box-shadow:0 0 7px #042321ae,0 0 20px #50cac32e,0 0 56px #32baa82e;pointer-events:auto;filter:none;
   }
   #scene.room-ready #typedIntro {text-shadow:0 0 5px #d9fff681,0 0 17px #93fff560,2px 2px #253f38}
-  #scene.room-ready .shortcuts .app-icon {filter:drop-shadow(0 0 6px #b2fff22b)}
+  #desktop .shortcuts > * > span:last-child {font-size:14px;line-height:16px}
+  #desktop .shortcuts > :hover > span:last-child {background:#183a79;color:#fffbe5}
   #scene.room-ready #screenFrame {
     top:0;left:0;width:1080px;height:648px;transform:var(--panel-transform)!important;
     will-change:transform;backface-visibility:hidden;
@@ -40,10 +83,21 @@ html[data-mode=laptop] .experience { filter:none; perspective:none; background:#
   .experience:has(.zoomed) ~ .simple-mode-switch {bottom:4px;right:8px;padding:3px 7px;font-size:12px;background:#201712bd}
 }
 @media(max-width:700px){
+  #desktop {--taskbar-height:calc(48px + env(safe-area-inset-bottom))}
+  #desktop .shortcuts .app-icon {width:40px;height:40px;transform:none}
+  #desktop::before {
+    top:clamp(0px, 100svh - 540px, 145px);
+    background-position:87% bottom;
+    mask-image:linear-gradient(transparent,black 13%);
+  }
+  html[data-mode=laptop] .simple-mode-switch {
+    background:#032e33c9;
+    border-color:#dac9a680;
+  }
   #scene:not(.inspect) .room-canvas {display:none}
   #startMenu #inspectDesk {display:block}
   #scene.inspect #screenFrame {display:none}
-  #scene.inspect,#scene.inspect.zoomed {position:absolute;left:0;top:50%;transform:translateY(-50%)!important;width:100%;height:auto!important;aspect-ratio:16/9;background:#211612 url('./desk.webp') center/contain no-repeat}
+  #scene.inspect,#scene.inspect.zoomed {position:absolute;left:0;top:50%;transform:translateY(-50%)!important;width:100%;height:auto!important;aspect-ratio:16/9;background:#211612 url('./desk.webp?v=skyline-icons') center/contain no-repeat}
   #scene.inspect.room-ready {background:none}
   html[data-mode=laptop] .experience:has(.inspect) {background:#211612}
   #scene.inspect .foreground-plane {display:none}

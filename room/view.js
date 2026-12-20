@@ -3,18 +3,19 @@ import {deskControls} from './desk-controls.js';
 import {deskInput} from './input.js';
 import {createSurface} from './surface.js';
 import {PerspectiveCamera,TextureLoader,SRGBColorSpace,CanvasTexture} from './vendor/three.module.min.js';
-import {buildRoom, prints, photo} from './model.js';
+import {buildRoom, prints, photo, wallpaper, icons} from './model.js';
 import {positionCamera,fitPlant} from './camera.js';
 
 export async function createView(scene,frame,focusLaptop) {
   const loader=new TextureLoader();
   const maps={};
-  await Promise.all([...prints.map(([file])=>file),photo,...artwork].map(async file=>{
+  await Promise.all([...prints.map(([file])=>file),photo,wallpaper,icons,...artwork].map(async file=>{
     try{
       maps[file]=await loader.loadAsync(new URL(file,import.meta.url).href);
     }catch(error){
       // A broken print shouldn't disable the whole desk.
       console.warn('Could not load room artwork',file,error);
+      if(file===wallpaper||file===icons)return;
       const paper=document.createElement('canvas');
       paper.width=file===photo?140:80;paper.height=100;
       const ctx=paper.getContext('2d');

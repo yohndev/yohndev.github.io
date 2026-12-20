@@ -13,14 +13,20 @@ export function addCollection(scene,images,tools){
   const shadow=paint(128,96,c=>{
     c.translate(64,48);c.scale(64,48);
     const g=c.createRadialGradient(0,0,0,0,0,1);
-    g.addColorStop(0,'#190d08ef');g.addColorStop(.48,'#25140ba6');g.addColorStop(1,'#23140800');
+    g.addColorStop(0,'#190d08ed');g.addColorStop(.32,'#25140baa');
+    g.addColorStop(.65,'#23140838');g.addColorStop(1,'#23140800');
     c.fillStyle=g;c.fillRect(-1,-1,2,2);
   });
-  function item(name,x,y,z,height,width,depth,yaw=0){
+  // Soft rectangular contacts follow the corners of each book and PCB.
+  const flatShadow=paint(128,128,c=>{
+    c.shadowColor='#271708c4';c.shadowBlur=7;
+    c.fillStyle='#211209be';c.fillRect(11,11,106,106);
+  });
+  function item(name,x,y,z,height,width,depth,yaw=0,contact=shadow){
     const prop=group(scene,x,y+height/2,z);
     prop.name=name;prop.scale.setScalar(height);prop.rotation.y=yaw;
     if(depth){
-      const shade=face(scene,x,y+.0004,z,width,depth,shadow);
+      const shade=face(scene,x,y+.0004,z,width,depth,contact);
       shade.rotation.x=-Math.PI/2;shade.rotation.z=yaw;
       Object.assign(shade.material,{transparent:true,depthWrite:false});
     }
@@ -61,7 +67,7 @@ export function addCollection(scene,images,tools){
   // Largest book on the bottom. The spine points out and the cover faces up.
   for(const i of [1,2,0]){
     const [title,x,h,w,d,tint,angle]=books[i];
-    const p=item(title,x,level,[-.227,-.231,-.224][i],h,.302,.195,angle);
+    const p=item(title,x,level,[-.227,-.231,-.224][i],h,h*1.2,h*w*1.2,angle,flatShadow);
     p.position.y=level+h*d/2;
     p.rotation.set(-Math.PI/2,Math.PI/2+angle,0,'YXZ');
     level+=h*(d+.001);
@@ -114,6 +120,6 @@ export function addCollection(scene,images,tools){
     label.rotation.order='YXZ';label.rotation.y=-Math.PI/2;label.rotation.z=-Math.PI/2;
   }
   addFigures({item,top,bookTop:level,tools});
-  addHardware({item,print,tools});
+  addHardware({item,print,tools,flatShadow});
   addBadge({scene,item,print,tools});
 }

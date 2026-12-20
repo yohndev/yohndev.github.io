@@ -131,6 +131,8 @@ export function addFigures({item,top,bookTop,tools}){
     curve(p,[[x-.077,.267,.273],[x-.02,.28,.277],[x+.046,.277,.274]],.0026,'#e2ebdb');
     oval(p,s*.297,.25,.263,.006,.006,.004,'#edf3e3');
     box(p,s*.286,.249,.233,.052,.035,.053,trim,.009);
+    box(p,s*.286,.249,.26,.025,.008,.003,'#778473');
+    oval(p,s*.286,.249,.263,.005,.005,.003,'#c4c6b9').userData.finish='metal';
     const lens=oval(p,x,.197,.268,.105,.079,.016,'#cfe5de');
     lens.material=lens.material.clone();
     Object.assign(lens.material,{transparent:true,opacity:.12,depthWrite:false});
@@ -146,6 +148,7 @@ export function addFigures({item,top,bookTop,tools}){
     cylinder(p,s*.069,-.407,0,.052,.057,.144,black);
     oval(p,s*.08,-.46,.036,.065,.037,.106,black);
     box(p,s*.08,-.49,.038,.12,.02,.192,'#191e18',.009);
+    curve(p,[[s*.08-.049,-.477,.097],[s*.08,-.477,.131],[s*.08+.049,-.477,.097]],.004,boots);
     for(let j=0;j<3;j++)for(const sign of [-1,1]){
       const y=-.384-j*.016;
       tools.rod(p,[s*.069-.024,y,.055],[s*.069+.024,y+sign*.014,.055],.003,'#626956',5);
@@ -206,7 +209,10 @@ export function addFigures({item,top,bookTop,tools}){
       oval(doll,0,-.242,.018,.149,.105,.13,skin);
       box(doll,0,-.2,.216,.361,.018,.233,'#81bc48',.008);
       box(doll,0,-.189,.165,.108,.004,.065,'#b5d67b');
-      for(let i=0;i<3;i++)box(doll,0,-.188,.235+.023*i,.307,.006,.017,'#527f32');
+      for(let i=0;i<3;i++)for(let j=-4;j<=4;j++){
+        box(doll,j*.034,-.188,.235+.023*i,.029,.006,.017,'#527f32');
+      }
+      box(doll,0,-.188,.213,.125,.006,.016,'#527f32');
       const lid=group(doll,0,-.195,.325);lid.rotation.x=.33;
       box(lid,0,.122,0,.365,.245,.017,'#659b36',.007);
       box(lid,0,.122,.007,.357,.237,.007,'#8ac94e',.003);
@@ -229,7 +235,9 @@ export function addFigures({item,top,bookTop,tools}){
       for(const side of [-1,1]){
         curve(pillow,[[-.085,side*.11,.037],[0,side*.117,.043],[.085,side*.11,.037]],.003,'#668c23');
       }
-      for(const side of [-1,1])box(pillow,side*.09,0,.035,.004,.224,.005,'#9bbd47');
+      for(const side of [-1,1]){
+        curve(pillow,[[side*.088,-.10,.034],[side*.09,0,.04],[side*.088,.10,.034]],.003,'#9bbd47');
+      }
       for(let j=-2;j<=2;j++)for(const s of [-1,1])oval(pillow,j*.038,s*.134,0,.02,.02,.026,'#496d16');
       curve(doll,[[-.09,.003,0],[-.163,-.105,.104],[-.142,-.157,.175],[-.077,-.169,.21]],.063,skin);
       curve(doll,[[.086,-.024,0],[.158,.072,.077],[.159,.127,.131],[.119,.201,.176]],.065,skin);

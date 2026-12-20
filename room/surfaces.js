@@ -16,6 +16,22 @@ export function paint(w,h,draw) {
   return map;
 }
 
+// One strip shared by the prints, with torn ends and a faint paper grain.
+export function maskingTape(){
+  return paint(192,56,(c,w,h)=>{
+    const rng=randomStream(294);
+    const edge=c.createLinearGradient(0,0,0,h);
+    edge.addColorStop(0,'#ffffff');edge.addColorStop(.1,'#f9f7eb');
+    edge.addColorStop(.88,'#ede9db');edge.addColorStop(1,'#b8aa99');
+    c.fillStyle=edge;
+    for(let y=0;y<h;y++){
+      const cut=(y%4)*1.2;
+      c.fillRect(cut+2*rng(),y,w-5-3*rng(),1);
+    }
+    tooth(c,w,h,22,rng);
+  });
+}
+
 // Soft pools and contact shadows in surface space so they stay anchored during a dolly.
 function pool(c,x,y,rx,ry,color,angle=0) {
   c.save(); c.translate(x,y); c.rotate(angle); c.scale(rx,ry);
@@ -233,25 +249,33 @@ export function speckle(){
 }
 
 // The phone's desk preview has a non-interactive display. On desktop the live OS sits over it.
-export function idleScreen(){
+export function idleScreen(wallpaper,icons){
   return paint(1080,648,(c,w,h)=>{
-    const gradient=c.createRadialGradient(675,210,0,675,210,780);
-    gradient.addColorStop(0,'#10756e');gradient.addColorStop(1,'#045b58');
-    c.fillStyle=gradient;c.fillRect(0,0,w,h);
-    c.fillStyle='#ddd7bb';c.fillRect(96,26,54,44);c.fillRect(116,69,14,7);c.fillRect(92,76,62,7);
-    c.fillStyle='#123b3d';c.fillRect(102,32,42,31);
-    c.fillStyle='#f4eed5';c.font='bold 18px monospace';c.fillText('</>',106,54);
-    c.font='bold 43px "Courier New",monospace';c.fillText('Hi I am Yohan Hubilla_',179,68);
+    c.fillStyle='#045b58';
+    c.fillRect(0,0,w,h);
+    if(wallpaper){
+      // Match the live desktop's bottom-aligned cover crop.
+      const height=w*wallpaper.height/wallpaper.width;
+      c.drawImage(wallpaper,0,h-44-height,w,height);
+    }
+    // Match the order of the pixel art in yohan-os.svg and the live shortcuts.
+    c.imageSmoothingEnabled=false;
+    const icon=(slot,x,y,size)=>{
+      if(icons)c.drawImage(icons,32*slot,0,32,32,x,y,size,size);
+    };
+    icon(0,92,20,64);
+    c.fillStyle='#f4eed5';c.font='bold 36px "Courier New",monospace';
+    c.fillText('Hi I am Yohan Hubilla_',179,65);
     c.textAlign='center';
     ['Projects','Techstack','About Me','GitHub','Contacts'].forEach((title,i)=>{
-      const y=126+i*90;
-      c.fillStyle='#143337';c.fillRect(32,y,49,44);
-      c.fillStyle=['#eebd61','#bbc4b6','#e4dcc7','#1b2a36','#d5ac6e'][i];
-      c.fillRect(34,y+2,44,39);
-      if(!i){c.fillRect(34,y-6,21,8);c.fillStyle='#ffe3a2';c.fillRect(34,y+11,44,28)}
-      c.fillStyle=i===3?'#fffce2':'#194943';c.font='bold 26px monospace';
-      c.fillText(['','*','YH','{}','@'][i],56,y+31);
-      c.font='bold 16px monospace';c.fillStyle='#fffbea';c.fillText(title,56,y+64);
+      const y=122+i*91;
+      icon(i+1,31,y,48);
+      c.font='bold 14px monospace';
+      const width=c.measureText(title).width+10;
+      c.fillStyle='#e6dfc5';
+      c.fillRect(55-width/2,y+53,width,22);
+      c.fillStyle='#153332';
+      c.fillText(title,55,y+69);
     });
     c.fillStyle='#dedac7';c.fillRect(0,h-44,w,44);
     c.fillStyle='#30372f';c.font='bold 20px monospace';c.fillText('+ YH',48,633);

@@ -1,7 +1,7 @@
 import {paint} from './surfaces.js';
 import {shelf} from './layout.js';
 
-export function addHardware({item,print,tools}){
+export function addHardware({item,print,tools,flatShadow}){
   const {box,rod,cylinder}=tools;
   const metal='#c5c9c6',ink='#202329',gold='#d9b65a';
   const floor=shelf.low+shelf.board/2;
@@ -9,7 +9,7 @@ export function addHardware({item,print,tools}){
     const x=uno?-1.015:-.878,h=uno ? .12 : .124,w=uno?1.31:.56;
     const yaw=uno?-.23:.16;
     const p=item(uno?'Arduino Uno':'ESP32-WROOM-32UE',x,floor,uno?-.214:-.204,h,
-      h*w*1.39,.193,yaw);
+      h*w*1.22,h*1.22,yaw,flatShadow);
     // The Uno rests on the board, the ESP on its two rows of pins.
     p.position.y=floor+h*(uno ? .0175 : .125);
     p.rotation.set(-Math.PI/2,yaw,0,'YXZ');
@@ -32,6 +32,10 @@ export function addHardware({item,print,tools}){
         }
       }
       box(p,-.625,.229,.124,.31,.225,.218,metal,.014);
+      // Stamped socket tabs and the square reset switch between the headers.
+      for(const y of [.175,.283])box(p,-.676,y,.234,.068,.026,.003,'#71787b');
+      box(p,-.36,.342,.047,.115,.096,.055,metal);
+      pin(-.36,.342,.035,'#b64132',.078);
       box(p,-.782,.229,.125,.008,.169,.149,ink);
       box(p,-.79,.229,.113,.01,.11,.054,'#ebeee8');
       box(p,-.603,-.301,.088,.256,.174,.137,ink,.012);
@@ -42,11 +46,14 @@ export function addHardware({item,print,tools}){
         pin(x,-.28,.051,metal,.13);
       }
       box(p,.196,-.174,.045,.519,.136,.051,ink,.008);
+      pin(-.028,-.174,.012,'#52585c',.071);
       for(let j=0;j<14;j++)for(const s of [-1,1])
         box(p,-.044+j*.037,-.174+s*.079,.035,.014,.034,.026,metal);
       for(let j=0;j<3;j++)for(const x of [.49,.546])
         box(p,x,.094+j*.051,.082,.017,.017,.123,gold);
     }else{
+      // Insulating strips sit above the exposed gold tails on each side.
+      for(const s of [-1,1])box(p,s*.25,0,-.044,.049,.998,.05,ink);
       for(let j=0;j<19;j++)for(const s of [-1,1]){
         const x=s*.25,y=.48-j*.053;
         pin(x,y,.018,metal,.021);pin(x,y,.01,'#111619',.026);
@@ -56,6 +63,10 @@ export function addHardware({item,print,tools}){
       box(p,-.008,.292,.034,.313,.374,.034,metal,.005);
       const shield=print(p,4,.313,.374,.052,[[.373,.09],[.619,.09],[.619,.394],[.373,.394]]);
       shield.position.set(-.002,.303,.052);
+      box(p,.037,-.256,.034,.125,.126,.03,ink);
+      for(const side of [-1,1])for(let j=0;j<5;j++){
+        box(p,.037+side*.068,-.303+j*.023,.026,.016,.011,.01,metal);
+      }
       box(p,0,-.452,.049,.141,.132,.064,metal,.008);
       box(p,0,-.52,.051,.115,.01,.039,ink);
       for(let j=-2;j<=2;j++)box(p,j*.018,-.525,.047,.008,.003,.006,gold);
@@ -100,8 +111,10 @@ function badgePrint(source){
 export function addBadge({scene,item,print,tools}){
   const {box,rod,face}=tools;
   const x=shelf.right-.022,z=shelf.front+.038;
-  rod(scene,[x,.639,shelf.front],[x,.639,z],.006,'#a57638');
-  rod(scene,[x,.639,z],[x,.639,z+.006],.01,'#d7ac67');
+  rod(scene,[x,.639,shelf.front],[x,.639,z],.006,'#a57638').userData.finish='metal';
+  rod(scene,[x,.639,z],[x,.639,z+.006],.01,'#d7ac67').userData.finish='metal';
+  rod(scene,[x,.639,z+.006],[x,.639,z+.007],.0075,'#b08544').userData.finish='metal';
+  box(scene,x,.639,z+.0075,.01,.0015,.001,'#6e4c2b').rotation.z=.5;
   const p=item('Poland–Philippines IT Business Summit · Hackathon badge',x,.296,z,.342,0,0);
   p.rotation.z=-.034;
   const weave=paint(32,384,c=>{

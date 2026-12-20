@@ -13,7 +13,7 @@ import {pageUV,engraving,buildRails,mat} from './frame.js';
 import {addProps} from './props.js';
 import * as T from './vendor/three.core.min.js';
 import { RoundedBoxGeometry } from './vendor/RoundedBoxGeometry.js';
-import { randomStream, paint, wall, walnut, label, idleScreen } from './surfaces.js';
+import { randomStream, paint, maskingTape, wall, walnut, label, idleScreen } from './surfaces.js';
 
 export const frontZ=.935;
 export const prints = [
@@ -26,6 +26,8 @@ export const prints = [
   ['./art/coding.png',               .927,.621,.344,  3]
 ];
 export const photo='./art/keepsake.png';
+export const wallpaper='./art/skyline.png';
+export const icons='./art/yohan-os.svg';
 export const panel={width:.928,height:.526,y:.352,z:.019};
 
 export function collage(seed) {
@@ -123,6 +125,7 @@ export function buildRoom(images,seed) {
   const shadow=paint(128,128,c=>{
     c.shadowColor='#180b08';c.shadowBlur=9;c.fillStyle='#190c07';c.fillRect(10,10,108,108);
   });
+  const tapeMap=maskingTape();
   collage(seed).forEach(({file,x,y,width,angle},i)=>{
     const map=images[file],h=width*map.image.height/map.image.width;
     // Limit the top edge while letting tall prints tuck behind the display.
@@ -154,14 +157,13 @@ export function buildRoom(images,seed) {
     paper.name='Print '+file;
     if(i!==3){
       const side=i%2?1:-1;
-      const tape=face(p,side*width*.44,h*.47,.0015,.083,.024,null,'#eac28a');
-      tape.material=tape.material.clone();
+      const tape=face(p,side*width*.44,h*.47,.0015,.083,.024,tapeMap,'#efca92');
       tape.rotation.z=-side*.57;
       Object.assign(tape.material,{transparent:true,opacity:.79,depthWrite:false});
       tape.name='Tape';
       if(i===0||i===6){
-        const corner=face(p,-side*width*.45,-h*.46,.0015,.070,.021,null,'#ab855f');
-        corner.material=corner.material.clone();
+        const corner=face(p,-side*width*.45,-h*.46,.0015,.070,.021,tapeMap,'#bc986c');
+        Object.assign(corner.material,{transparent:true,opacity:.86,depthWrite:false});
         corner.name='Tape';
         corner.rotation.z=-side*.56;
       }
@@ -172,30 +174,25 @@ export function buildRoom(images,seed) {
   const caseColor='#af9279';
   box(laptop,0,.352,-.009,1,.61,.044,caseColor,.021);
   box(laptop,0,.352,.011,.952,.548,.014,'#281f1c',.007);
-  face(laptop,0,panel.y,panel.z,panel.width,panel.height,idleScreen());
+  face(laptop,0,panel.y,panel.z,panel.width,panel.height,idleScreen(images[wallpaper]?.image,images[icons]?.image));
   cylinder(laptop,0,.641,.014,.007,.007,.005,'#282123').rotation.x=Math.PI/2;
   box(laptop,0,.031,.291,1.022,.053,.61,caseColor,.024);
   box(laptop,0,.016,.298,1.002,.023,.585,'#4c352c',.01);
-  for(const x of [-.382,.382])rod(laptop,[x-.062,.056,.026],[x+.062,.056,.026],.022,'#8d786d');
-  box(laptop,0,.058,.209,.932,.012,.296,'#30201a',.006);
-  const rows=[
-    Array(15).fill(1),[1,...Array(12).fill(1),2],[1.5,...Array(12).fill(1),1.5],
-    [1.8,...Array(11).fill(1),2.2],[2.2,...Array(10).fill(1),2.8],[1.2,1,1.3,1.3,5.4,1.3,1.3,1.1,1.1]
-  ];
-  rows.forEach((row,i)=>{
-    let x=-.46;
-    for(const units of row){
-      const w=units*.92/15;
-      box(laptop,x+w/2,.071,.089+i*.048,w-.005,.022,.043,rng()>.45?'#473a32':'#392e2c',.006);
-      x+=w;
+  // Paired end sleeves sit just below the display opening.
+  for(const x of [-.382,.382]){
+    rod(laptop,[x-.066,.056,.026],[x+.066,.056,.026],.019,'#473833',16);
+    rod(laptop,[x-.042,.056,.026],[x+.042,.056,.026],.021,'#968272',16);
+    for(const sign of [-1,1]){
+      rod(laptop,[x+sign*.046,.056,.026],[x+sign*.064,.056,.026],.0215,caseColor,16);
     }
-  });
+  }
+  box(laptop,0,.058,.209,.932,.012,.296,'#30201a',.006);
   box(laptop,0,.057,.468,.386,.004,.185,'#785e53',.002);
   box(laptop,0,.059,.468,.38,.003,.179,'#ad9787',.001);
   box(laptop,0,.046,.594,.159,.014,.007,'#765649',.003);
 
   // Inset the palm rest a little to keep the front edge visible at desk distance.
-  laptopDetails(laptop,rows,{box,face,cylinder});
+  laptopDetails(laptop,{box,face,cylinder});
   const base=group(laptop,0,0,0);
   for(const part of [...laptop.children]){
     if(part!==base && part.position.y<.1)base.add(part);
@@ -238,7 +235,7 @@ export function buildRoom(images,seed) {
   const tools={group,box,mesh,cylinder,face,rod,geo};
   addLibrary(details,tools);
   addRadio(details,tools);
-  addDesktopDetails(details,tools);
+  addDesktopDetails(details,tools,tapeMap);
   addCollection(details,images,tools);
   bakeLight(scene);
   // Batch static colored details per prop while retaining independent picking and transforms.

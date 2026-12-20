@@ -13,8 +13,19 @@ export function addShelf(scene,{group,box,face}){
   const finish=paint(256,128,(c,w,h)=>{
     const rng=randomStream(361);
     const shade=c.createLinearGradient(0,0,0,h);
-    shade.addColorStop(0,'#efe6d8');shade.addColorStop(.6,'#fff9ee');shade.addColorStop(1,'#faf1dd');
+    // A narrow polished lip, then a softer ochre edge on the underside.
+    shade.addColorStop(0,'#e3d8c6');
+    shade.addColorStop(.09,'#fffdf5');
+    shade.addColorStop(.26,'#fff9ee');
+    shade.addColorStop(.89,'#f8ecd8');
+    shade.addColorStop(1,'#d4c0a8');
     c.fillStyle=shade;c.fillRect(0,0,w,h);
+    const grain=c.createLinearGradient(0,0,w,0);
+    grain.addColorStop(0,'#6d4e3730');
+    grain.addColorStop(.07,'#70503900');
+    grain.addColorStop(.93,'#70503900');
+    grain.addColorStop(1,'#6d4e3730');
+    c.fillStyle=grain;c.fillRect(0,0,w,h);
     for(let i=0;i<520;i++){
       c.fillStyle=rng()>.5?'#fffdea16':'#7659400b';
       c.fillRect(rng()*w,rng()*h,2+rng()*24,1);
